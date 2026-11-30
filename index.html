@@ -3,355 +3,1093 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BLESSED NIGHT // I SEE YOU</title>
+  <title>Хроники тени — Архив истории</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,600&family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet"
+  />
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body {
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background: #05060b;
-      color: #f8fafc;
-      font-family: "Courier New", Courier, monospace;
-      user-select: none;
+    :root {
+      --bg: #0c0d10;
+      --surface: #13151a;
+      --surface-2: #191c23;
+      --border: rgba(235, 224, 200, 0.11);
+      --border-strong: rgba(212, 175, 110, 0.35);
+      --text: #ece6da;
+      --muted: #9a9488;
+      --accent: #d4af6e;
+      --accent-soft: rgba(212, 175, 110, 0.12);
+      --crimson: #8f3b46;
+      --ok: #5da37b;
+      --err: #c9646b;
+      --radius: 12px;
     }
 
-    .scene {
-      position: fixed;
-      inset: 0;
-      display: none;
-      flex-direction: column;
-      justify-content: center;
-      padding: 24px;
-      z-index: 1;
+    * {
+      box-sizing: border-box;
     }
-    .scene.active {
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    body {
+      background-image:
+        radial-gradient(ellipse 80% 45% at 50% -10%, rgba(143, 59, 70, 0.12), transparent 70%),
+        radial-gradient(ellipse 60% 35% at 85% 15%, rgba(212, 175, 110, 0.06), transparent 65%);
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    .wrap {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 28px 18px 84px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .sync-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+
+    .dot.live {
+      background: var(--ok);
+      box-shadow: 0 0 8px rgba(93, 163, 123, 0.6);
+    }
+
+    .dot.local {
+      background: var(--accent);
+    }
+
+    .btn {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      padding: 8px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      transition: border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .btn:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-2);
+    }
+
+    .btn-accent {
+      border-color: var(--border-strong);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .btn-danger {
+      border-color: rgba(201, 100, 107, 0.35);
+      color: var(--err);
+      background: rgba(201, 100, 107, 0.08);
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 11px;
+    }
+
+    .hero {
+      padding: 36px 0 28px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .kicker {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+
+    h1.story-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-weight: 600;
+      font-size: clamp(2.1rem, 6vw, 3.2rem);
+      line-height: 1.08;
+      margin: 0 0 12px;
+      letter-spacing: -0.01em;
+    }
+
+    .story-epigraph {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: 1.25rem;
+      color: #d6cfc0;
+      margin: 0 0 18px;
+    }
+
+    .story-bio {
+      color: var(--muted);
+      font-size: 0.96rem;
+      margin: 0 0 22px;
+      max-width: 62ch;
+    }
+
+    .profile-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .mood-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--muted);
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .profile-link-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 15px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .profile-link-btn:hover {
+      text-decoration: none;
+      background: rgba(212, 175, 110, 0.19);
+      transform: translateY(-1px);
+    }
+
+    .feed {
+      margin-top: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .scene-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .scene-media {
+      position: relative;
+      background: #090a0d;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .scene-media img {
+      display: block;
+      width: 100%;
+      max-height: 460px;
+      object-fit: cover;
+    }
+
+    .img-fallback {
+      padding: 28px 20px;
+      text-align: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .scene-body {
+      padding: 20px 22px 22px;
+    }
+
+    .scene-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .scene-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .scene-date {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .scene-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.65rem;
+      font-weight: 600;
+      line-height: 1.2;
+      margin: 0 0 10px;
+    }
+
+    .scene-text {
+      margin: 0;
+      color: #dcd5c7;
+      white-space: pre-line;
+      font-size: 0.96rem;
+    }
+
+    .scene-choice {
+      margin-top: 14px;
+      padding: 11px 14px;
+      border-left: 2px solid var(--crimson);
+      background: rgba(143, 59, 70, 0.08);
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: 1.15rem;
+      color: #e6d6d8;
+    }
+
+    .scene-extra-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 14px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+    }
+
+    .card-actions {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border);
+      display: none;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    body.editing .card-actions {
       display: flex;
     }
 
-    /* 1. Благославенна ночь */
-    #nightScene {
-      align-items: center;
-      text-align: center;
-      background: radial-gradient(circle at 50% 25%, #1d1636 0%, #090812 62%, #040407 100%);
-    }
-    .night-sub {
-      font-size: 0.76rem;
-      letter-spacing: 3px;
-      text-transform: uppercase;
-      color: rgba(226, 232, 240, 0.55);
-      margin-bottom: 16px;
-      opacity: 0;
-      animation: fadeSlow 1.4s ease forwards;
-    }
-    .night-title {
-      font-family: Georgia, "Times New Roman", serif;
-      font-size: clamp(1.55rem, 6.5vw, 2.5rem);
-      line-height: 1.32;
-      color: #f5e9ff;
-      text-shadow: 0 0 24px rgba(192, 132, 252, 0.45), 0 0 48px rgba(125, 211, 252, 0.2);
-      max-width: 520px;
-      opacity: 0;
-      transform: translateY(10px);
-      animation: revealNight 1.8s cubic-bezier(0.22, 1, 0.36, 1) 0.25s forwards;
-    }
-    .night-hint {
-      position: fixed;
-      bottom: 24px;
-      left: 0;
-      right: 0;
-      text-align: center;
-      font-size: 0.75rem;
-      letter-spacing: 1.5px;
-      color: rgba(203, 213, 225, 0.5);
-      animation: pulseHint 2s infinite;
-    }
-    @keyframes fadeSlow {
-      to { opacity: 1; }
-    }
-    @keyframes revealNight {
-      to { opacity: 1; transform: translateY(0); }
-    }
-    @keyframes pulseHint {
-      0%, 100% { opacity: 0.35; }
-      50% { opacity: 0.85; }
+    .editor-drawer {
+      display: none;
+      margin-top: 24px;
+      padding: 20px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
     }
 
-    /* 2. Экран смерти, коды и I SEE YOU */
-    #bsodScene {
-      justify-content: flex-start;
-      background: #0a2472;
-      color: #eef6ff;
-      font-size: clamp(0.76rem, 3.3vw, 0.92rem);
-      line-height: 1.42;
-      overflow-y: auto;
-      padding-top: 22px;
-      padding-bottom: 78px;
+    body.editing .editor-drawer {
+      display: block;
     }
-    #bsodScene.panic {
-      animation: screenShake 0.24s steps(2, end) infinite;
+
+    .editor-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
     }
-    @keyframes screenShake {
-      0% { transform: translate(0, 0); }
-      25% { transform: translate(-4px, 2px); }
-      50% { transform: translate(4px, -2px); }
-      75% { transform: translate(-3px, -1px); }
-      100% { transform: translate(2px, 2px); }
+
+    .editor-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      color: var(--accent);
+      margin: 0;
     }
-    .bsod-sad {
-      font-size: clamp(2.6rem, 11vw, 4rem);
-      line-height: 1;
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 620px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
       margin-bottom: 12px;
     }
-    .bsod-head {
-      font-weight: 700;
-      margin-bottom: 10px;
-      text-transform: uppercase;
+
+    .field label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
     }
-    .code-dump {
-      margin-top: 10px;
-      padding: 10px;
-      background: rgba(0, 0, 0, 0.28);
-      border-left: 3px solid #93c5fd;
-      white-space: pre-wrap;
-      word-break: break-all;
-      font-size: clamp(0.68rem, 2.9vw, 0.8rem);
-      color: #dbeafe;
+
+    .field input,
+    .field textarea,
+    .field select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
     }
-    .iseyou-overlay {
+
+    .field textarea {
+      min-height: 92px;
+      resize: vertical;
+    }
+
+    .field input:focus,
+    .field textarea:focus,
+    .field select:focus {
+      outline: none;
+      border-color: var(--border-strong);
+    }
+
+    .hint {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 4px 0 0;
+    }
+
+    .modal-backdrop {
       position: fixed;
       inset: 0;
+      background: rgba(6, 7, 9, 0.78);
       display: none;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      background: rgba(4, 4, 8, 0.94);
-      z-index: 10;
-      padding: 20px;
-      text-align: center;
+      padding: 18px;
+      z-index: 50;
     }
-    .iseyou-overlay.show {
+
+    .modal-backdrop.open {
       display: flex;
-      animation: flashIn 0.14s steps(2, end);
     }
-    @keyframes flashIn {
-      0% { opacity: 0; background: #ffffff; }
-      50% { opacity: 1; background: #220409; }
-      100% { opacity: 1; background: rgba(4, 4, 8, 0.95); }
+
+    .modal {
+      width: 100%;
+      max-width: 400px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 22px;
     }
-    .iseyou-text {
-      font-size: clamp(2.8rem, 14vw, 5.4rem);
-      font-weight: 900;
-      letter-spacing: 0.12em;
-      color: #ff2a55;
-      text-shadow:
-        -3px 0 #00f0ff,
-        3px 0 #ffea00,
-        0 0 28px rgba(255, 42, 85, 0.75);
-      transform: skewX(-6deg);
-      animation: glitchText 0.7s infinite;
+
+    .modal h2 {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.6rem;
+      margin: 0 0 8px;
     }
-    @keyframes glitchText {
-      0%, 92%, 100% { transform: skewX(-6deg) translate(0, 0); }
-      94% { transform: skewX(8deg) translate(-4px, 1px); }
-      97% { transform: skewX(-10deg) translate(4px, -1px); }
+
+    .error-msg {
+      color: var(--err);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      min-height: 18px;
+      margin-bottom: 10px;
     }
-    .replay-btn {
-      margin-top: 28px;
-      padding: 10px 18px;
-      background: transparent;
-      color: #e2e8f0;
-      border: 1px dashed rgba(248, 250, 252, 0.45);
-      font-family: inherit;
-      font-size: 0.82rem;
-      letter-spacing: 1px;
-      cursor: pointer;
-    }
-    .replay-btn:active {
-      background: rgba(255, 255, 255, 0.12);
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 8px;
     }
   </style>
 </head>
 <body>
-  <!-- Этап 1: чисто первое что видит человек -->
-  <section id="nightScene" class="scene active">
-    <div class="night-sub">NOCTURNE // 00:00</div>
-    <div class="night-title">благославенна ночь, мой дорогой друг</div>
-    <div class="night-hint" id="nightHint">нажми или подожди...</div>
-  </section>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="sync-status">
+        <span id="syncDot" class="dot local"></span>
+        <span id="syncText">локальный режим (подключи Firebase для live-синхронизации)</span>
+      </div>
+      <div>
+        <button id="editToggleBtn" class="btn btn-accent" type="button">Редактировать</button>
+      </div>
+    </header>
 
-  <!-- Этап 2: экран смерти и коды -->
-  <section id="bsodScene" class="scene">
-    <div class="bsod-sad">:(</div>
-    <div class="bsod-head">Ваш узел столкнулся с критической ошибкой и требует перезагрузки.</div>
-    <div id="bsodProgress">Собирается информация об ошибке: 0%</div>
-    <div class="code-dump" id="codeDump"></div>
-  </section>
+    <section class="hero">
+      <div id="heroKicker" class="kicker">АРХИВ ИСТОРИИ</div>
+      <h1 id="heroTitle" class="story-title">Тень под холодным фонарём</h1>
+      <p id="heroEpigraph" class="story-epigraph">«Некоторые тайны не просят открыть дверь — они уже ждут внутри».</p>
+      <p id="heroBio" class="story-bio">
+        Личный архив сцен, кадров и заметок по мотивам истории. Здесь собираются атмосферные моменты, цитаты и ссылки на вдохновение.
+      </p>
+      <div class="profile-meta">
+        <span id="heroMood" class="mood-pill">Ночь · Глава I</span>
+        <a id="profileLink" class="profile-link-btn" href="https://ru.pinterest.com/" target="_blank" rel="noopener noreferrer">
+          <span id="profileLinkLabel">Доска истории на Pinterest</span>
+          <span>↗</span>
+        </a>
+      </div>
+    </section>
 
-  <!-- Финал этапа 2: надпись I SEE YOU” -->
-  <div id="iSeeYouBox" class="iseyou-overlay">
-    <div class="iseyou-text">I SEE YOU”</div>
-    <button class="replay-btn" id="replayBtn">повторить с начала</button>
+    <section id="editorDrawer" class="editor-drawer" aria-label="Панель редактирования">
+      <div class="editor-header">
+        <h2 id="editorHeading" class="editor-title">РЕДАКТИРОВАНИЕ ПРОФИЛЯ И СЦЕН</h2>
+        <button id="cancelCardEditBtn" class="btn btn-sm" type="button" style="display:none;">Отменить правку карточки</button>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="inpKicker">Надстрочный ярлык</label>
+          <input id="inpKicker" type="text" placeholder="АРХИВ ИСТОРИИ" />
+        </div>
+        <div class="field">
+          <label for="inpMood">Статус / настроение</label>
+          <input id="inpMood" type="text" placeholder="Ночь · Глава I" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="inpTitle">Название истории / страницы</label>
+        <input id="inpTitle" type="text" placeholder="Название истории" />
+      </div>
+
+      <div class="field">
+        <label for="inpEpigraph">Эпиграф / курсивная строка</label>
+        <input id="inpEpigraph" type="text" placeholder="Цитата или атмосфера" />
+      </div>
+
+      <div class="field">
+        <label for="inpBio">Описание в профиле</label>
+        <textarea id="inpBio" placeholder="Короткое описание истории или профиля"></textarea>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="inpLinkLabel">Название ссылки в профиле</label>
+          <input id="inpLinkLabel" type="text" placeholder="Например: Мой Pinterest / Telegram" />
+        </div>
+        <div class="field">
+          <label for="inpLinkUrl">URL ссылки в профиле</label>
+          <input id="inpLinkUrl" type="url" placeholder="https://..." />
+        </div>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:22px;">
+        <button id="saveProfileBtn" class="btn btn-accent" type="button">Сохранить профиль и ссылку</button>
+      </div>
+
+      <hr style="border:0; border-top:1px solid var(--border); margin:18px 0;" />
+
+      <h2 id="cardFormTitle" class="editor-title" style="margin-bottom:14px;">ДОБАВИТЬ НОВУЮ СЦЕНУ / КАРТОЧКУ</h2>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="inpCardType">Тип блока</label>
+          <select id="inpCardType">
+            <option value="scene">Сцена / кадр истории</option>
+            <option value="note">Заметка / фрагмент</option>
+            <option value="link">Карточка со ссылкой / доп. блок</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="inpCardTag">Метка (например: Сцена 01)</label>
+          <input id="inpCardTag" type="text" placeholder="Сцена 01" />
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="inpCardTitle">Заголовок карточки</label>
+          <input id="inpCardTitle" type="text" placeholder="Название эпизода или блока" />
+        </div>
+        <div class="field">
+          <label for="inpCardDate">Подпись / дата</label>
+          <input id="inpCardDate" type="text" placeholder="Ночь · 00:42" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="inpCardImage">Ссылка на фото (картинку)</label>
+        <input id="inpCardImage" type="url" placeholder="https://..." />
+        <p class="hint">
+          Если прямая ссылка с Pinterest не загрузится в браузере, залей кадр на бесплатный хостинг картинок (например, imgbb.com) и вставь прямую ссылку на изображение.
+        </p>
+      </div>
+
+      <div class="field">
+        <label for="inpCardText">Текст сцены / описание</label>
+        <textarea id="inpCardText" placeholder="Напиши текст сцены, размышления или описание..."></textarea>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="inpCardChoice">Реплика / выбор (необязательно)</label>
+          <input id="inpCardChoice" type="text" placeholder="«Остаться у окна и дождаться рассвета»" />
+        </div>
+        <div class="field">
+          <label for="inpCardExtraUrl">Дополнительная ссылка (необязательно)</label>
+          <input id="inpCardExtraUrl" type="url" placeholder="https://..." />
+        </div>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:8px;">
+        <button id="saveCardBtn" class="btn btn-accent" type="button">Добавить карточку</button>
+        <button id="resetDemoBtn" class="btn btn-danger" type="button">Сбросить к стартовому виду</button>
+      </div>
+    </section>
+
+    <main id="feed" class="feed"></main>
   </div>
 
-  <script>
-    const nightScene = document.getElementById("nightScene");
-    const bsodScene = document.getElementById("bsodScene");
-    const bsodProgress = document.getElementById("bsodProgress");
-    const codeDump = document.getElementById("codeDump");
-    const iSeeYouBox = document.getElementById("iSeeYouBox");
-    const replayBtn = document.getElementById("replayBtn");
+  <div id="authModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <div class="modal">
+      <h2 id="authTitle">Вход в режим правки</h2>
+      <p class="hint" style="margin-bottom:14px;">Введите пароль для изменения профиля, ссылок и сцен.</p>
+      <div class="field">
+        <label for="passwordInput">Пароль</label>
+        <input id="passwordInput" type="password" autocomplete="current-password" />
+      </div>
+      <div id="authError" class="error-msg"></div>
+      <div class="modal-footer">
+        <button id="cancelAuthBtn" class="btn" type="button">Отмена</button>
+        <button id="submitAuthBtn" class="btn btn-accent" type="button">Войти</button>
+      </div>
+    </div>
+  </div>
 
-    let timers = [];
-    let codeInterval = null;
-    let progressInterval = null;
-    let startedBsod = false;
-    let audioCtx = null;
+  <script type="module">
+    const EDIT_PASSWORD = "alenkashiza2004MrMr";
 
-    function clearAll() {
-      timers.forEach(t => clearTimeout(t));
-      timers = [];
-      if (codeInterval) clearInterval(codeInterval);
-      if (progressInterval) clearInterval(progressInterval);
-      codeInterval = null;
-      progressInterval = null;
+    const FIREBASE_CONFIG = {
+      apiKey: "",
+      authDomain: "",
+      databaseURL: "",
+      projectId: "",
+      storageBucket: "",
+      messagingSenderId: "",
+      appId: ""
+    };
+
+    const STORAGE_KEY = "story_archive_state_v1";
+
+    const DEFAULT_STATE = {
+      profile: {
+        kicker: "АРХИВ ИСТОРИИ",
+        title: "Тень под холодным фонарём",
+        epigraph: "«Некоторые тайны не просят открыть дверь — они уже ждут внутри».",
+        bio: "Личный архив сцен, кадров и заметок по мотивам истории. Здесь собираются атмосферные моменты, цитаты и ссылки на вдохновение.",
+        mood: "Ночь · Глава I",
+        linkLabel: "Доска истории на Pinterest",
+        linkUrl: "https://ru.pinterest.com/"
+      },
+      cards: [
+        {
+          id: "scene-1",
+          type: "scene",
+          tag: "Сцена 01",
+          date: "Полночь",
+          title: "Разговор на пустой набережной",
+          image: "https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=1200&q=80",
+          text: "Тёмная вода почти не шевелилась, отражая редкие огни дальнего берега. В тишине каждое сказанное слово звучало резче обычного, словно проверялось на прочность.",
+          choice: "«Сказать правду до конца» или «Оставить недосказанность»?",
+          extraUrl: ""
+        },
+        {
+          id: "note-1",
+          type: "note",
+          tag: "Заметка",
+          date: "Из архива",
+          title: "Детали, которые легко пропустить",
+          image: "",
+          text: "В этой ветке всё решает не громкий шаг, а то, кто первый отводит взгляд и что остаётся за кадром после финала сцены.",
+          choice: "",
+          extraUrl: ""
+        }
+      ]
+    };
+
+    let state = loadLocalState();
+    let isAuthenticated = false;
+    let isEditing = false;
+    let editingCardId = null;
+    let dbRef = null;
+    let setDbValue = null;
+
+    const els = {
+      syncDot: document.getElementById("syncDot"),
+      syncText: document.getElementById("syncText"),
+      editToggleBtn: document.getElementById("editToggleBtn"),
+      editorDrawer: document.getElementById("editorDrawer"),
+      editorHeading: document.getElementById("editorHeading"),
+      cancelCardEditBtn: document.getElementById("cancelCardEditBtn"),
+      heroKicker: document.getElementById("heroKicker"),
+      heroTitle: document.getElementById("heroTitle"),
+      heroEpigraph: document.getElementById("heroEpigraph"),
+      heroBio: document.getElementById("heroBio"),
+      heroMood: document.getElementById("heroMood"),
+      profileLink: document.getElementById("profileLink"),
+      profileLinkLabel: document.getElementById("profileLinkLabel"),
+      inpKicker: document.getElementById("inpKicker"),
+      inpMood: document.getElementById("inpMood"),
+      inpTitle: document.getElementById("inpTitle"),
+      inpEpigraph: document.getElementById("inpEpigraph"),
+      inpBio: document.getElementById("inpBio"),
+          inpLinkLabel: document.getElementById("inpLinkLabel"),
+      inpLinkUrl: document.getElementById("inpLinkUrl"),
+      saveProfileBtn: document.getElementById("saveProfileBtn"),
+      cardFormTitle: document.getElementById("cardFormTitle"),
+      inpCardType: document.getElementById("inpCardType"),
+      inpCardTag: document.getElementById("inpCardTag"),
+      inpCardTitle: document.getElementById("inpCardTitle"),
+      inpCardDate: document.getElementById("inpCardDate"),
+      inpCardImage: document.getElementById("inpCardImage"),
+      inpCardText: document.getElementById("inpCardText"),
+      inpCardChoice: document.getElementById("inpCardChoice"),
+      inpCardExtraUrl: document.getElementById("inpCardExtraUrl"),
+      saveCardBtn: document.getElementById("saveCardBtn"),
+      resetDemoBtn: document.getElementById("resetDemoBtn"),
+      feed: document.getElementById("feed"),
+      authModal: document.getElementById("authModal"),
+      passwordInput: document.getElementById("passwordInput"),
+      authError: document.getElementById("authError"),
+      cancelAuthBtn: document.getElementById("cancelAuthBtn"),
+      submitAuthBtn: document.getElementById("submitAuthBtn")
+    };
+
+    function loadLocalState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        return {
+          profile: { ...DEFAULT_STATE.profile, ...(parsed.profile || {}) },
+          cards: Array.isArray(parsed.cards) ? parsed.cards : structuredClone(DEFAULT_STATE.cards)
+        };
+      } catch {
+        return structuredClone(DEFAULT_STATE);
+      }
     }
 
-    function playNightTone() {
+    function saveLocalState(nextState) {
       try {
-        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-        if (audioCtx.state === "suspended") audioCtx.resume();
-        const freqs = [220, 277.18, 329.63, 440];
-        freqs.forEach((f, idx) => {
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(f, audioCtx.currentTime + idx * 0.14);
-          gain.gain.setValueAtTime(0.0001, audioCtx.currentTime + idx * 0.14);
-          gain.gain.exponentialRampToValueAtTime(0.05, audioCtx.currentTime + idx * 0.14 + 0.12);
-          gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + idx * 0.14 + 1.4);
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start(audioCtx.currentTime + idx * 0.14);
-          osc.stop(audioCtx.currentTime + idx * 0.14 + 1.5);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(nextState));
+      } catch {}
+    }
+
+    async function persistState(nextState) {
+      state = nextState;
+      saveLocalState(state);
+      renderAll();
+
+      if (dbRef && setDbValue) {
+        try {
+          await setDbValue(dbRef, state);
+          setSyncIndicator("live", "live-синхронизация активна");
+        } catch {
+          setSyncIndicator("local", "ошибка записи в облако — сохранено локально");
+        }
+      }
+    }
+
+    function setSyncIndicator(mode, label) {
+      els.syncDot.className = "dot " + mode;
+      els.syncText.textContent = label;
+    }
+
+    function sanitizeUrl(url) {
+      const trimmed = (url || "").trim();
+      if (!trimmed) return "";
+      if (/^https?:\/\//i.test(trimmed)) return trimmed;
+      return "https://" + trimmed;
+    }
+
+    function renderProfile() {
+      const p = state.profile;
+      document.title = p.title || "Архив истории";
+      els.heroKicker.textContent = p.kicker || "АРХИВ ИСТОРИИ";
+      els.heroTitle.textContent = p.title || "Без названия";
+      els.heroEpigraph.textContent = p.epigraph || "";
+      els.heroBio.textContent = p.bio || "";
+      els.heroMood.textContent = p.mood || "Архив";
+
+      const safeUrl = sanitizeUrl(p.linkUrl);
+      if (safeUrl) {
+        els.profileLink.style.display = "inline-flex";
+        els.profileLink.href = safeUrl;
+        els.profileLinkLabel.textContent = p.linkLabel || "Ссылка в профиле";
+      } else {
+        els.profileLink.style.display = "none";
+      }
+
+      els.inpKicker.value = p.kicker || "";
+      els.inpMood.value = p.mood || "";
+      els.inpTitle.value = p.title || "";
+      els.inpEpigraph.value = p.epigraph || "";
+      els.inpBio.value = p.bio || "";
+      els.inpLinkLabel.value = p.linkLabel || "";
+      els.inpLinkUrl.value = p.linkUrl || "";
+    }
+
+    function renderFeed() {
+      els.feed.innerHTML = "";
+
+      if (!state.cards.length) {
+        const empty = document.createElement("div");
+        empty.className = "scene-card";
+        empty.innerHTML = `<div class="scene-body"><p class="scene-text" style="color:var(--muted);">Пока нет ни одной сцены или заметки.</p></div>`;
+        els.feed.appendChild(empty);
+        return;
+      }
+
+      state.cards.forEach((card, index) => {
+        const article = document.createElement("article");
+        article.className = "scene-card";
+
+        const imgUrl = sanitizeUrl(card.image);
+        if (imgUrl) {
+          const media = document.createElement("div");
+          media.className = "scene-media";
+
+          const img = document.createElement("img");
+          img.src = imgUrl;
+          img.alt = card.title || "Кадр истории";
+          img.loading = "lazy";
+          img.addEventListener("error", () => {
+            media.innerHTML = `<div class="img-fallback">Не удалось загрузить изображение по ссылке: ${escapeHtml(imgUrl)}</div>`;
+          });
+
+          media.appendChild(img);
+          article.appendChild(media);
+        }
+
+        const body = document.createElement("div");
+        body.className = "scene-body";
+
+        const top = document.createElement("div");
+        top.className = "scene-top";
+
+        const tag = document.createElement("span");
+        tag.className = "scene-tag";
+        tag.textContent = card.tag || (card.type === "note" ? "Заметка" : card.type === "link" ? "Ссылка" : "Сцена");
+
+        const date = document.createElement("span");
+        date.className = "scene-date";
+        date.textContent = card.date || "";
+
+        top.append(tag, date);
+        body.appendChild(top);
+
+        if (card.title) {
+          const h2 = document.createElement("h2");
+          h2.className = "scene-title";
+          h2.textContent = card.title;
+          body.appendChild(h2);
+        }
+
+        if (card.text) {
+          const p = document.createElement("p");
+          p.className = "scene-text";
+          p.textContent = card.text;
+          body.appendChild(p);
+        }
+
+        if (card.choice) {
+          const choice = document.createElement("div");
+          choice.className = "scene-choice";
+          choice.textContent = card.choice;
+          body.appendChild(choice);
+        }
+
+        const extraSafe = sanitizeUrl(card.extraUrl);
+        if (extraSafe) {
+          const link = document.createElement("a");
+          link.className = "scene-extra-link";
+          link.href = extraSafe;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = "Открыть ссылку →";
+          body.appendChild(link);
+        }
+
+        const actions = document.createElement("div");
+        actions.className = "card-actions";
+
+        const editBtn = document.createElement("button");
+        editBtn.className = "btn btn-sm";
+        editBtn.type = "button";
+        editBtn.textContent = "Изменить";
+        editBtn.addEventListener("click", () => startEditingCard(card.id));
+
+        const upBtn = document.createElement("button");
+        upBtn.className = "btn btn-sm";
+        upBtn.type = "button";
+        upBtn.textContent = "↑ Выше";
+        upBtn.disabled = index === 0;
+        upBtn.addEventListener("click", () => moveCard(index, -1));
+
+        const downBtn = document.createElement("button");
+        downBtn.className = "btn btn-sm";
+        downBtn.type = "button";
+        downBtn.textContent = "↓ Ниже";
+        downBtn.disabled = index === state.cards.length - 1;
+        downBtn.addEventListener("click", () => moveCard(index, 1));
+
+        const delBtn = document.createElement("button");
+        delBtn.className = "btn btn-sm btn-danger";
+        delBtn.type = "button";
+        delBtn.textContent = "Удалить";
+        delBtn.addEventListener("click", () => deleteCard(card.id));
+
+        actions.append(editBtn, upBtn, downBtn, delBtn);
+        body.appendChild(actions);
+        article.appendChild(body);
+        els.feed.appendChild(article);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    function renderAll() {
+      renderProfile();
+      renderFeed();
+      document.body.classList.toggle("editing", isEditing && isAuthenticated);
+      els.editToggleBtn.textContent = isEditing && isAuthenticated ? "Выйти из правки" : "Редактировать";
+    }
+
+    function openAuthModal() {
+      els.passwordInput.value = "";
+      els.authError.textContent = "";
+      els.authModal.classList.add("open");
+      setTimeout(() => els.passwordInput.focus(), 40);
+    }
+
+    function closeAuthModal() {
+      els.authModal.classList.remove("open");
+      els.authError.textContent = "";
+    }
+
+    function resetCardForm() {
+      editingCardId = null;
+      els.cardFormTitle.textContent = "ДОБАВИТЬ НОВУЮ СЦЕНУ / КАРТОЧКУ";
+      els.saveCardBtn.textContent = "Добавить карточку";
+      els.cancelCardEditBtn.style.display = "none";
+      els.inpCardType.value = "scene";
+      els.inpCardTag.value = "";
+      els.inpCardTitle.value = "";
+      els.inpCardDate.value = "";
+      els.inpCardImage.value = "";
+      els.inpCardText.value = "";
+      els.inpCardChoice.value = "";
+      els.inpCardExtraUrl.value = "";
+    }
+
+    function startEditingCard(cardId) {
+      const target = state.cards.find((c) => c.id === cardId);
+      if (!target) return;
+      editingCardId = cardId;
+      els.cardFormTitle.textContent = "РЕДАКТИРОВАНИЕ КАРТОЧКИ";
+      els.saveCardBtn.textContent = "Сохранить изменения карточки";
+      els.cancelCardEditBtn.style.display = "inline-block";
+
+      els.inpCardType.value = target.type || "scene";
+      els.inpCardTag.value = target.tag || "";
+      els.inpCardTitle.value = target.title || "";
+      els.inpCardDate.value = target.date || "";
+      els.inpCardImage.value = target.image || "";
+      els.inpCardText.value = target.text || "";
+      els.inpCardChoice.value = target.choice || "";
+      els.inpCardExtraUrl.value = target.extraUrl || "";
+
+      els.editorDrawer.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    async function moveCard(index, delta) {
+      const targetIndex = index + delta;
+      if (targetIndex < 0 || targetIndex >= state.cards.length) return;
+      const nextCards = [...state.cards];
+      const [item] = nextCards.splice(index, 1);
+      nextCards.splice(targetIndex, 0, item);
+      await persistState({ ...state, cards: nextCards });
+    }
+
+    async function deleteCard(cardId) {
+      const nextCards = state.cards.filter((c) => c.id !== cardId);
+      if (editingCardId === cardId) resetCardForm();
+      await persistState({ ...state, cards: nextCards });
+    }
+
+    els.editToggleBtn.addEventListener("click", () => {
+      if (isEditing && isAuthenticated) {
+        isEditing = false;
+        resetCardForm();
+        renderAll();
+        return;
+      }
+      if (isAuthenticated) {
+        isEditing = true;
+        renderAll();
+        return;
+      }
+      openAuthModal();
+    });
+
+    els.cancelAuthBtn.addEventListener("click", closeAuthModal);
+
+    els.submitAuthBtn.addEventListener("click", () => {
+      if (els.passwordInput.value === EDIT_PASSWORD) {
+        isAuthenticated = true;
+        isEditing = true;
+        closeAuthModal();
+        renderAll();
+      } else {
+        els.authError.textContent = "Неверный пароль";
+      }
+    });
+
+    els.passwordInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        els.submitAuthBtn.click();
+      }
+    });
+
+    els.saveProfileBtn.addEventListener("click", async () => {
+      const nextProfile = {
+        kicker: els.inpKicker.value.trim(),
+        title: els.inpTitle.value.trim(),
+        epigraph: els.inpEpigraph.value.trim(),
+        bio: els.inpBio.value.trim(),
+        mood: els.inpMood.value.trim(),
+        linkLabel: els.inpLinkLabel.value.trim(),
+        linkUrl: els.inpLinkUrl.value.trim()
+      };
+      await persistState({ ...state, profile: nextProfile });
+    });
+
+    els.cancelCardEditBtn.addEventListener("click", resetCardForm);
+
+    els.saveCardBtn.addEventListener("click", async () => {
+      const payload = {
+        id: editingCardId || ("card-" + Date.now()),
+        type: els.inpCardType.value,
+        tag: els.inpCardTag.value.trim(),
+        title: els.inpCardTitle.value.trim(),
+        date: els.inpCardDate.value.trim(),
+        image: els.inpCardImage.value.trim(),
+        text: els.inpCardText.value.trim(),
+        choice: els.inpCardChoice.value.trim(),
+        extraUrl: els.inpCardExtraUrl.value.trim()
+      };
+
+      if (!payload.title && !payload.text && !payload.image && !payload.extraUrl) {
+        return;
+      }
+
+      let nextCards;
+      if (editingCardId) {
+        nextCards = state.cards.map((c) => (c.id === editingCardId ? payload : c));
+      } else {
+        nextCards = [payload, ...state.cards];
+      }
+
+      resetCardForm();
+      await persistState({ ...state, cards: nextCards });
+    });
+
+    els.resetDemoBtn.addEventListener("click", async () => {
+      resetCardForm();
+      await persistState(structuredClone(DEFAULT_STATE));
+    });
+
+    async function initRealtimeDb() {
+      if (!FIREBASE_CONFIG.apiKey || !FIREBASE_CONFIG.databaseURL) {
+        setSyncIndicator("local", "локальный режим — заполни FIREBASE_CONFIG для реального времени");
+        return;
+      }
+
+      try {
+        const [{ initializeApp }, { getDatabase, ref, onValue, set }] = await Promise.all([
+          import("https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js"),
+          import("https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js")
+        ]);
+
+        const app = initializeApp(FIREBASE_CONFIG);
+        const db = getDatabase(app);
+        dbRef = ref(db, "storyArchive");
+        setDbValue = set;
+
+        setSyncIndicator("live", "подключение к live-базе...");
+
+        onValue(dbRef, (snapshot) => {
+          const remote = snapshot.val();
+          if (remote && typeof remote === "object") {
+            state = {
+              profile: { ...DEFAULT_STATE.profile, ...(remote.profile || {}) },
+              cards: Array.isArray(remote.cards) ? remote.cards : []
+            };
+            saveLocalState(state);
+            renderAll();
+            setSyncIndicator("live", "live-синхронизация активна");
+          } else {
+            setDbValue(dbRef, state);
+            setSyncIndicator("live", "live-синхронизация активна");
+          }
         });
-      } catch (e) {}
+      } catch {
+        setSyncIndicator("local", "не удалось подключить Firebase — работает локальное сохранение");
+      }
     }
 
-    function playCrashSound() {
-      try {
-        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-        if (audioCtx.state === "suspended") audioCtx.resume();
-
-        // Резкий низкий сбой + тревожный импульс
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = "sawtooth";
-        osc.frequency.setValueAtTime(145, audioCtx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(42, audioCtx.currentTime + 0.55);
-        gain.gain.setValueAtTime(0.14, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.6);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + 0.62);
-      } catch (e) {}
-    }
-
-    function playStareSound() {
-      try {
-        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-        if (audioCtx.state === "suspended") audioCtx.resume();
-
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = "square";
-        osc.frequency.setValueAtTime(92, audioCtx.currentTime);
-        osc.frequency.linearRampToValueAtTime(64, audioCtx.currentTime + 0.45);
-        gain.gain.setValueAtTime(0.09, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.5);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + 0.52);
-      } catch (e) {}
-    }
-
-    function randomHexLine() {
-      const hex = () => Math.floor(Math.random() * 0xffffffff).toString(16).padStart(8, "0").toUpperCase();
-      const codes = [
-        "0x000000EF",
-        "KERNEL_EYE_WATCHING",
-        "PAGE_FAULT_IN_NIGHT_MEM",
-        "WATCHDOG_I_SEE_YOU",
-        "STACK_OVERFLOW_0x7F"
-      ];
-      const tag = codes[Math.floor(Math.random() * codes.length)];
-      return `[${hex()}:${hex()}] ${tag} -> addr=0x${hex()} status=CORRUPTED`;
-    }
-
-    function triggerBsod() {
-      if (startedBsod) return;
-      startedBsod = true;
-      clearAll();
-
-      nightScene.classList.remove("active");
-      bsodScene.classList.add("active", "panic");
-      codeDump.textContent = "";
-      let pct = 0;
-      bsodProgress.textContent = "Собирается информация об ошибке: 0%";
-
-      playCrashSound();
-
-      progressInterval = setInterval(() => {
-        pct += Math.floor(Math.random() * 19) + 11;
-        if (pct >= 100) {
-          pct = 100;
-          clearInterval(progressInterval);
-        }
-        bsodProgress.textContent = `Собирается информация об ошибке: ${pct}%`;
-      }, 220);
-
-      let lines = 0;
-      codeInterval = setInterval(() => {
-        lines++;
-        const current = codeDump.textContent.split("\n").filter(Boolean);
-        current.push(randomHexLine());
-        if (current.length > 14) current.shift();
-        codeDump.textContent = current.join("\n");
-
-        if (lines >= 12) {
-          clearInterval(codeInterval);
-          clearInterval(progressInterval);
-          bsodScene.classList.remove("panic");
-          iSeeYouBox.classList.add("show");
-          playStareSound();
-        }
-      }, 150);
-    }
-
-    function startSequence() {
-      clearAll();
-      startedBsod = false;
-      iSeeYouBox.classList.remove("show");
-      bsodScene.classList.remove("active", "panic");
-      nightScene.classList.add("active");
-
-      // Через 3.6 секунды автоматически переходит в экран смерти
-      timers.push(setTimeout(triggerBsod, 3600));
-    }
-
-    nightScene.addEventListener("click", () => {
-      playNightTone();
-      timers.push(setTimeout(triggerBsod, 550));
-    });
-
-    replayBtn.addEventListener("click", () => {
-      playNightTone();
-      startSequence();
-    });
-
-    startSequence();
+    renderAll();
+    initRealtimeDb();
   </script>
 </body>
 </html>
