@@ -49,21 +49,22 @@
       position: fixed;
       top: 14px;
       right: 14px;
-      z-index: 50;
-      padding: 8px 12px;
+      z-index: 60;
+      padding: 10px 14px;
       font-family: inherit;
-      font-size: 0.74rem;
+      font-size: 0.78rem;
+      font-weight: 700;
       letter-spacing: 1px;
-      color: #e2e8f0;
-      background: rgba(10, 12, 20, 0.9);
-      border: 1px solid rgba(248, 250, 252, 0.38);
-      border-radius: 4px;
+      color: #f8fafc;
+      background: rgba(15, 18, 32, 0.94);
+      border: 1px solid rgba(248, 250, 252, 0.45);
+      border-radius: 5px;
       cursor: pointer;
       pointer-events: auto;
     }
     .sound-toggle.muted {
       color: #fda4af;
-      border-color: rgba(255, 42, 85, 0.55);
+      border-color: rgba(255, 42, 85, 0.65);
     }
 
     .scene {
@@ -125,7 +126,7 @@
       text-align: center;
       font-size: 0.75rem;
       letter-spacing: 1.5px;
-      color: rgba(203, 213, 225, 0.72);
+      color: rgba(203, 213, 225, 0.75);
       z-index: 6;
       pointer-events: none;
       animation: pulseHint 2s infinite;
@@ -137,20 +138,20 @@
       to { opacity: 1; transform: translateY(0) rotate(0.8deg); }
     }
     @keyframes pulseHint {
-      0%, 100% { opacity: 0.4; }
+      0%, 100% { opacity: 0.45; }
       50% { opacity: 0.95; }
     }
 
     #bsodScene {
       justify-content: flex-start;
-      background: rgba(10, 36, 114, 0.95);
+      background: rgba(10, 36, 114, 0.96);
       color: #eef6ff;
       font-size: clamp(0.76rem, 3.3vw, 0.92rem);
       line-height: 1.42;
       overflow-y: auto;
-      padding-top: 56px;
+      padding-top: 62px;
       padding-bottom: 78px;
-      z-index: 8;
+      z-index: 10;
       cursor: default;
     }
     #bsodScene.panic {
@@ -193,8 +194,8 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      background: rgba(4, 4, 8, 0.96);
-      z-index: 30;
+      background: rgba(4, 4, 8, 0.97);
+      z-index: 35;
       padding: 18px;
       text-align: center;
       overflow-y: auto;
@@ -207,7 +208,7 @@
     @keyframes flashIn {
       0% { opacity: 0; background: #ffffff; }
       50% { opacity: 1; background: #26040b; }
-      100% { opacity: 1; background: rgba(4, 4, 8, 0.96); }
+      100% { opacity: 1; background: rgba(4, 4, 8, 0.97); }
     }
 
     .malek-frame {
@@ -333,12 +334,12 @@
 
     .replay-btn {
       position: relative;
-      z-index: 40;
+      z-index: 45;
       margin-top: 20px;
       padding: 12px 20px;
-      background: rgba(15, 18, 30, 0.9);
+      background: rgba(15, 18, 30, 0.92);
       color: #f8fafc;
-      border: 1px dashed rgba(248, 250, 252, 0.65);
+      border: 1px dashed rgba(248, 250, 252, 0.7);
       font-family: inherit;
       font-size: 0.85rem;
       letter-spacing: 1px;
@@ -347,7 +348,7 @@
       transform: rotate(0.8deg);
     }
     .replay-btn:active {
-      background: rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.24);
     }
   </style>
 </head>
@@ -632,8 +633,11 @@
       timers.push(setTimeout(triggerBsod, 3800));
     }
 
-    soundToggle.addEventListener("click", function (e) {
-      e.stopPropagation();
+    function toggleSound(e) {
+      if (e) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
       soundEnabled = !soundEnabled;
       if (soundEnabled) {
         soundToggle.textContent = "🔊 ЗВУК: ВКЛ";
@@ -644,20 +648,25 @@
         soundToggle.textContent = "🔇 ЗВУК: ВЫКЛ";
         soundToggle.classList.add("muted");
       }
-    });
+    }
+
+    soundToggle.addEventListener("pointerdown", toggleSound);
+    soundToggle.addEventListener("click", toggleSound);
 
     function onNightInteract(e) {
       if (e && e.target && e.target.closest("#soundToggle")) return;
-      nightHint.textContent = "звук активирован...";
+      if (startedBsod) return;
+      nightHint.textContent = "звук активирован -> запуск сбоя...";
       ensureAudio();
       playNightTone();
-      timers.push(setTimeout(triggerBsod, 450));
+      timers.push(setTimeout(triggerBsod, 350));
     }
 
     nightScene.addEventListener("pointerdown", onNightInteract);
     nightScene.addEventListener("click", onNightInteract);
 
-    replayBtn.addEventListener("click", function (e) {
+    replayBtn.addEventListener("pointerdown", function (e) {
+      e.preventDefault();
       e.stopPropagation();
       ensureAudio();
       playNightTone();
@@ -667,9 +676,9 @@
     // Хакерский дождь
     const canvas = document.getElementById("matrixRain");
     const ctx = canvas.getContext("2d");
-    const glyphs = "01アイウエオカキクケコ<>/\\*#?!$%&@NIGHTEYESEE";
+    const glyphs = "01アイウエオカキクケコ<>/\*#?!$%&@NIGHTEYESEE";
     const fontSize = 15;
-        let columns = 0;
+    let columns = 0;
     let drops = [];
 
     function resizeRain() {
