@@ -18,7 +18,6 @@
       touch-action: manipulation;
     }
 
-    /* Хакерский дождь */
     #matrixRain {
       position: fixed;
       inset: 0;
@@ -30,7 +29,6 @@
       mix-blend-mode: screen;
     }
 
-    /* Лёгкий шум и полосы старого экрана */
     body::after {
       content: "";
       position: fixed;
@@ -47,19 +45,18 @@
       opacity: 0.45;
     }
 
-    /* Кнопка звука */
     .sound-toggle {
       position: fixed;
       top: 14px;
       right: 14px;
-      z-index: 40;
+      z-index: 50;
       padding: 8px 12px;
       font-family: inherit;
       font-size: 0.74rem;
       letter-spacing: 1px;
       color: #e2e8f0;
-      background: rgba(10, 12, 20, 0.88);
-      border: 1px solid rgba(248, 250, 252, 0.35);
+      background: rgba(10, 12, 20, 0.9);
+      border: 1px solid rgba(248, 250, 252, 0.38);
       border-radius: 4px;
       cursor: pointer;
       pointer-events: auto;
@@ -84,7 +81,6 @@
       display: flex;
     }
 
-    /* 1. Благославенна ночь */
     #nightScene {
       align-items: center;
       text-align: center;
@@ -129,7 +125,7 @@
       text-align: center;
       font-size: 0.75rem;
       letter-spacing: 1.5px;
-      color: rgba(203, 213, 225, 0.65);
+      color: rgba(203, 213, 225, 0.72);
       z-index: 6;
       pointer-events: none;
       animation: pulseHint 2s infinite;
@@ -141,21 +137,20 @@
       to { opacity: 1; transform: translateY(0) rotate(0.8deg); }
     }
     @keyframes pulseHint {
-      0%, 100% { opacity: 0.35; }
-      50% { opacity: 0.9; }
+      0%, 100% { opacity: 0.4; }
+      50% { opacity: 0.95; }
     }
 
-    /* 2. Экран смерти и коды */
     #bsodScene {
       justify-content: flex-start;
-      background: rgba(10, 36, 114, 0.94);
+      background: rgba(10, 36, 114, 0.95);
       color: #eef6ff;
       font-size: clamp(0.76rem, 3.3vw, 0.92rem);
       line-height: 1.42;
       overflow-y: auto;
-      padding-top: 54px;
+      padding-top: 56px;
       padding-bottom: 78px;
-      z-index: 7;
+      z-index: 8;
       cursor: default;
     }
     #bsodScene.panic {
@@ -185,13 +180,12 @@
       padding: 10px;
       background: rgba(0, 0, 0, 0.36);
       border-left: 3px solid #93c5fd;
-      white-space: pre-wrap;
+      white-space: pre-line;
       word-break: break-all;
       font-size: clamp(0.68rem, 2.9vw, 0.8rem);
       color: #dbeafe;
     }
 
-    /* 3. Финал: Малек + I SEE YOU + ОМОН */
     .iseyou-overlay {
       position: fixed;
       inset: 0;
@@ -200,7 +194,7 @@
       align-items: center;
       justify-content: center;
       background: rgba(4, 4, 8, 0.96);
-      z-index: 20;
+      z-index: 30;
       padding: 18px;
       text-align: center;
       overflow-y: auto;
@@ -339,10 +333,10 @@
 
     .replay-btn {
       position: relative;
-      z-index: 25;
+      z-index: 40;
       margin-top: 20px;
       padding: 12px 20px;
-      background: rgba(15, 18, 30, 0.85);
+      background: rgba(15, 18, 30, 0.9);
       color: #f8fafc;
       border: 1px dashed rgba(248, 250, 252, 0.65);
       font-family: inherit;
@@ -361,7 +355,6 @@
   <canvas id="matrixRain"></canvas>
   <button id="soundToggle" class="sound-toggle" type="button">🔊 ЗВУК: ВКЛ</button>
 
-  <!-- Этап 1: чисто первое что видит человек -->
   <section id="nightScene" class="scene active">
     <div class="night-sub">NOCTURNE // 00:00</div>
     <div class="night-title">благославенна ночь, мой дорогой друг</div>
@@ -369,7 +362,6 @@
     <div class="night-hint" id="nightHint">нажми для звука или подожди...</div>
   </section>
 
-  <!-- Этап 2: экран смерти и коды -->
   <section id="bsodScene" class="scene">
     <div class="bsod-sad">:(</div>
     <div class="bsod-head">Ваш узел столкнулся с критической ошибкой и требует перезагрузки.</div>
@@ -377,7 +369,6 @@
     <div class="code-dump" id="codeDump"></div>
   </section>
 
-  <!-- Финал: Малек + I SEE YOU + ОМОН -->
   <div id="iSeeYouBox" class="iseyou-overlay">
     <div class="malek-frame" id="malekFrame">
       <img id="malekImg" src="" alt="Малек — Секрет небес" />
@@ -400,21 +391,27 @@
       "./7354.jpg",
       "https://raw.githubusercontent.com/doklona59-arch/malek-sinner/main/7354.jpg"
     ];
-    const CUSTOM_AUDIO_URL = "";
 
     const malekFrame = document.getElementById("malekFrame");
     const malekImg = document.getElementById("malekImg");
     const soundToggle = document.getElementById("soundToggle");
+    const nightHint = document.getElementById("nightHint");
+    const nightScene = document.getElementById("nightScene");
+    const bsodScene = document.getElementById("bsodScene");
+    const bsodProgress = document.getElementById("bsodProgress");
+    const codeDump = document.getElementById("codeDump");
+    const iSeeYouBox = document.getElementById("iSeeYouBox");
+    const omonBanner = document.getElementById("omonBanner");
+    const replayBtn = document.getElementById("replayBtn");
 
     let soundEnabled = true;
-    let customAudio = null;
     let audioCtx = null;
-
-    if (CUSTOM_AUDIO_URL) {
-      customAudio = new Audio(CUSTOM_AUDIO_URL);
-      customAudio.loop = true;
-      customAudio.volume = 0.65;
-    }
+    let timers = [];
+    let codeInterval = null;
+    let progressInterval = null;
+    let sirenInterval = null;
+    let startedBsod = false;
+    let dumpLines = [];
 
     let imgCandidateIdx = 0;
     function loadMalekImage() {
@@ -430,12 +427,11 @@
     function ensureAudio() {
       if (!soundEnabled) return null;
       try {
-        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return null;
+        if (!audioCtx) audioCtx = new Ctx();
         if (audioCtx.state === "suspended") {
-          audioCtx.resume();
-        }
-        if (customAudio && customAudio.paused) {
-          customAudio.play().catch(() => {});
+          audioCtx.resume().catch(function () {});
         }
         return audioCtx;
       } catch (e) {
@@ -443,7 +439,200 @@
       }
     }
 
-    soundToggle.addEventListener("click", (e) => {
+    function playNightTone() {
+      const ctxA = ensureAudio();
+      if (!ctxA) return;
+      try {
+        const freqs = [196, 246.94, 293.66, 392];
+        freqs.forEach(function (f, idx) {
+          const osc = ctxA.createOscillator();
+          const gain = ctxA.createGain();
+          osc.type = "triangle";
+          const t = ctxA.currentTime + idx * 0.15;
+          osc.frequency.setValueAtTime(f, t);
+          gain.gain.setValueAtTime(0.0001, t);
+          gain.gain.exponentialRampToValueAtTime(0.09, t + 0.12);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t + 1.5);
+          osc.connect(gain);
+          gain.connect(ctxA.destination);
+          osc.start(t);
+          osc.stop(t + 1.55);
+        });
+      } catch (e) {}
+    }
+
+    function playCrashSound() {
+      const ctxA = ensureAudio();
+      if (!ctxA) return;
+      try {
+        const osc = ctxA.createOscillator();
+        const gain = ctxA.createGain();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(175, ctxA.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(38, ctxA.currentTime + 0.65);
+        gain.gain.setValueAtTime(0.18, ctxA.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctxA.currentTime + 0.7);
+        osc.connect(gain);
+        gain.connect(ctxA.destination);
+        osc.start();
+        osc.stop(ctxA.currentTime + 0.72);
+      } catch (e) {}
+    }
+
+    function playStareSound() {
+      const ctxA = ensureAudio();
+      if (!ctxA) return;
+      try {
+        const osc = ctxA.createOscillator();
+        const gain = ctxA.createGain();
+        osc.type = "square";
+        osc.frequency.setValueAtTime(110, ctxA.currentTime);
+        osc.frequency.linearRampToValueAtTime(55, ctxA.currentTime + 0.55);
+        gain.gain.setValueAtTime(0.13, ctxA.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctxA.currentTime + 0.6);
+        osc.connect(gain);
+        gain.connect(ctxA.destination);
+        osc.start();
+        osc.stop(ctxA.currentTime + 0.62);
+      } catch (e) {}
+    }
+
+    function playDoorKnock() {
+      const ctxA = ensureAudio();
+      if (!ctxA) return;
+      try {
+        [0, 0.22, 0.44].forEach(function (offset, i) {
+          const osc = ctxA.createOscillator();
+          const gain = ctxA.createGain();
+          const t = ctxA.currentTime + offset;
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(i === 2 ? 125 : 105, t);
+          osc.frequency.exponentialRampToValueAtTime(34, t + 0.14);
+          gain.gain.setValueAtTime(0.24, t);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.15);
+          osc.connect(gain);
+          gain.connect(ctxA.destination);
+          osc.start(t);
+          osc.stop(t + 0.16);
+        });
+      } catch (e) {}
+    }
+
+    function playOmonPulse() {
+      const ctxA = ensureAudio();
+      if (!ctxA) return;
+      try {
+        const osc = ctxA.createOscillator();
+        const gain = ctxA.createGain();
+        osc.type = "sawtooth";
+        const now = ctxA.currentTime;
+        osc.frequency.setValueAtTime(540, now);
+        osc.frequency.linearRampToValueAtTime(880, now + 0.26);
+        osc.frequency.linearRampToValueAtTime(540, now + 0.52);
+        gain.gain.setValueAtTime(0.11, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.56);
+        osc.connect(gain);
+        gain.connect(ctxA.destination);
+        osc.start(now);
+        osc.stop(now + 0.58);
+      } catch (e) {}
+    }
+
+    function stopSirenLoop() {
+      if (sirenInterval) {
+        clearInterval(sirenInterval);
+        sirenInterval = null;
+      }
+    }
+
+    function clearAll() {
+      timers.forEach(function (t) { clearTimeout(t); });
+      timers = [];
+      if (codeInterval) clearInterval(codeInterval);
+      if (progressInterval) clearInterval(progressInterval);
+      codeInterval = null;
+      progressInterval = null;
+      stopSirenLoop();
+    }
+
+    function randomHexLine() {
+      const hex = function () {
+        return Math.floor(Math.random() * 0xffffffff).toString(16).padStart(8, "0").toUpperCase();
+      };
+      const codes = [
+        "0x000000EF",
+        "KERNEL_EYE_WATCHING",
+        "MALEK_PRESENCE_DETECTED",
+        "WATCHDOG_I_SEE_YOU",
+        "OMON_DISPATCH_0x7F"
+      ];
+      const tag = codes[Math.floor(Math.random() * codes.length)];
+      return "[" + hex() + ":" + hex() + "] " + tag + " -> addr=0x" + hex() + " status=CORRUPTED";
+    }
+
+    function triggerBsod() {
+      if (startedBsod) return;
+      startedBsod = true;
+      clearAll();
+
+      nightScene.classList.remove("active");
+      bsodScene.classList.add("active", "panic");
+      dumpLines = [];
+      codeDump.textContent = "";
+      let pct = 0;
+      bsodProgress.textContent = "Собирается информация об ошибке: 0%";
+
+      playCrashSound();
+
+      progressInterval = setInterval(function () {
+        pct += Math.floor(Math.random() * 19) + 11;
+        if (pct >= 100) {
+          pct = 100;
+          clearInterval(progressInterval);
+        }
+        bsodProgress.textContent = "Собирается информация об ошибке: " + pct + "%";
+      }, 220);
+
+      let lines = 0;
+      codeInterval = setInterval(function () {
+        lines++;
+        dumpLines.push(randomHexLine());
+        if (dumpLines.length > 14) dumpLines.shift();
+        codeDump.textContent = dumpLines.join("\n");
+
+        if (lines >= 12) {
+          clearInterval(codeInterval);
+          clearInterval(progressInterval);
+          bsodScene.classList.remove("panic");
+          iSeeYouBox.classList.add("show");
+          playStareSound();
+
+          timers.push(setTimeout(function () {
+            playDoorKnock();
+          }, 950));
+
+          timers.push(setTimeout(function () {
+            omonBanner.classList.add("show");
+            playOmonPulse();
+            sirenInterval = setInterval(playOmonPulse, 700);
+          }, 1650));
+        }
+      }, 150);
+    }
+
+    function startSequence() {
+      clearAll();
+      startedBsod = false;
+      omonBanner.classList.remove("show");
+      iSeeYouBox.classList.remove("show");
+      bsodScene.classList.remove("active", "panic");
+      nightScene.classList.add("active");
+      nightHint.textContent = "нажми для звука или подожди...";
+
+      timers.push(setTimeout(triggerBsod, 3800));
+    }
+
+    soundToggle.addEventListener("click", function (e) {
       e.stopPropagation();
       soundEnabled = !soundEnabled;
       if (soundEnabled) {
@@ -454,8 +643,25 @@
       } else {
         soundToggle.textContent = "🔇 ЗВУК: ВЫКЛ";
         soundToggle.classList.add("muted");
-        if (customAudio) customAudio.pause();
       }
+    });
+
+    function onNightInteract(e) {
+      if (e && e.target && e.target.closest("#soundToggle")) return;
+      nightHint.textContent = "звук активирован...";
+      ensureAudio();
+      playNightTone();
+      timers.push(setTimeout(triggerBsod, 450));
+    }
+
+    nightScene.addEventListener("pointerdown", onNightInteract);
+    nightScene.addEventListener("click", onNightInteract);
+
+    replayBtn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      ensureAudio();
+      playNightTone();
+      startSequence();
     });
 
     // Хакерский дождь
@@ -463,22 +669,24 @@
     const ctx = canvas.getContext("2d");
     const glyphs = "01アイウエオカキクケコ<>/\\*#?!$%&@NIGHTEYESEE";
     const fontSize = 15;
-    let columns = 0;
+        let columns = 0;
     let drops = [];
 
     function resizeRain() {
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
       columns = Math.max(1, Math.floor(canvas.width / fontSize));
-      drops = Array.from({ length: columns }, () => Math.random() * (canvas.height / fontSize));
+      drops = Array.from({ length: columns }, function () {
+        return Math.random() * (canvas.height / fontSize);
+      });
     }
     window.addEventListener("resize", resizeRain);
     resizeRain();
 
-    setInterval(() => {
+    setInterval(function () {
       ctx.fillStyle = "rgba(5, 6, 11, 0.08)";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.font = `${fontSize}px "Courier New", monospace`;
+      ctx.font = fontSize + 'px "Courier New", monospace';
 
       for (let i = 0; i < drops.length; i++) {
         const ch = glyphs[Math.floor(Math.random() * glyphs.length)];
@@ -493,171 +701,7 @@
       }
     }, 45);
 
-    const nightScene = document.getElementById("nightScene");
-    const bsodScene = document.getElementById("bsodScene");
-    const bsodProgress = document.getElementById("bsodProgress");
-    const codeDump = document.getElementById("codeDump");
-    const iSeeYouBox = document.getElementById("iSeeYouBox");
-    const omonBanner = document.getElementById("omonBanner");
-    const replayBtn = document.getElementById("replayBtn");
-
-    let timers = [];
-    let codeInterval = null;
-    let progressInterval = null;
-    let sirenInterval = null;
-    let startedBsod = false;
-
-    function stopSirenLoop() {
-      if (sirenInterval) {
-        clearInterval(sirenInterval);
-        sirenInterval = null;
-      }
-    }
-
-    function clearAll() {
-      timers.forEach((t) => clearTimeout(t));
-      timers = [];
-      if (codeInterval) clearInterval(codeInterval);
-      if (progressInterval) clearInterval(progressInterval);
-      codeInterval = null;
-      progressInterval = null;
-      stopSirenLoop();
-    }
-
-    function playNightTone() {
-      const ctxAudio = ensureAudio();
-      if (!ctxAudio) return;
-      try {
-        const freqs = [196, 246.94, 293.66, 392];
-        freqs.forEach((f, idx) => {
-          const osc = ctxAudio.createOscillator();
-          const gain = ctxAudio.createGain();
-          osc.type = "triangle";
-          const startAt = ctxAudio.currentTime + idx * 0.16;
-          osc.frequency.setValueAtTime(f, startAt);
-          gain.gain.setValueAtTime(0.0001, startAt);
-          gain.gain.exponentialRampToValueAtTime(0.08, startAt + 0.14);
-          gain.gain.exponentialRampToValueAtTime(0.0001, startAt + 1.6);
-          osc.connect(gain);
-          gain.connect(ctxAudio.destination);
-          osc.start(startAt);
-          osc.stop(startAt + 1.65);
-        });
-      } catch (e) {}
-    }
-
-    function playCrashSound() {
-      const ctxAudio = ensureAudio();
-      if (!ctxAudio) return;
-      try {
-        const osc = ctxAudio.createOscillator();
-        const gain = ctxAudio.createGain();
-        osc.type = "sawtooth";
-        osc.frequency.setValueAtTime(175, ctxAudio.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(38, ctxAudio.currentTime + 0.65);
-        gain.gain.setValueAtTime(0.18, ctxAudio.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.0001, ctxAudio.currentTime + 0.7);
-        osc.connect(gain);
-        gain.connect(ctxAudio.destination);
-        osc.start();
-        osc.stop(ctxAudio.currentTime + 0.72);
-      } catch (e) {}
-    }
-
-    function playStareSound() {
-      const ctxAudio = ensureAudio();
-      if (!ctxAudio) return;
-      try {
-        const osc = ctxAudio.createOscillator();
-        const gain = ctxAudio.createGain();
-        osc.type = "square";
-        osc.frequency.setValueAtTime(110, ctxAudio.currentTime);
-        osc.frequency.linearRampToValueAtTime(55, ctxAudio.currentTime + 0.55);
-        gain.gain.setValueAtTime(0.13, ctxAudio.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.0001, ctxAudio.currentTime + 0.6);
-        osc.connect(gain);
-        gain.connect(ctxAudio.destination);
-        osc.start();
-        osc.stop(ctxAudio.currentTime + 0.62);
-      } catch (e) {}
-    }
-
-    function playDoorKnock() {
-      const ctxAudio = ensureAudio();
-      if (!ctxAudio) return;
-      try {
-        [0, 0.22, 0.44].forEach((offset, i) => {
-          const osc = ctxAudio.createOscillator();
-          const gain = ctxAudio.createGain();
-          const t = ctxAudio.currentTime + offset;
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(i === 2 ? 125 : 105, t);
-          osc.frequency.exponentialRampToValueAtTime(34, t + 0.14);
-          gain.gain.setValueAtTime(0.24, t);
-          gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.15);
-          osc.connect(gain);
-          gain.connect(ctxAudio.destination);
-          osc.start(t);
-          osc.stop(t + 0.16);
-        });
-      } catch (e) {}
-    }
-
-    function playOmonPulse() {
-      const ctxAudio = ensureAudio();
-      if (!ctxAudio) return;
-      try {
-        const osc = ctxAudio.createOscillator();
-        const gain = ctxAudio.createGain();
-        osc.type = "sawtooth";
-        const now = ctxAudio.currentTime;
-        osc.frequency.setValueAtTime(540, now);
-        osc.frequency.linearRampToValueAtTime(880, now + 0.26);
-        osc.frequency.linearRampToValueAtTime(540, now + 0.52);
-
-        gain.gain.setValueAtTime(0.11, now);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.56);
-        osc.connect(gain);
-        gain.connect(ctxAudio.destination);
-        osc.start(now);
-        osc.stop(now + 0.58);
-      } catch (e) {}
-    }
-
-    function randomHexLine() {
-      const hex = () => Math.floor(Math.random() * 0xffffffff).toString(16).padStart(8, "0").toUpperCase();
-      const codes = [
-        "0x000000EF",
-        "KERNEL_EYE_WATCHING",
-        "MALEK_PRESENCE_DETECTED",
-        "WATCHDOG_I_SEE_YOU",
-        "OMON_DISPATCH_0x7F"
-      ];
-      const tag = codes[Math.floor(Math.random() * codes.length)];
-      return `[${hex()}:${hex()}] ${tag} -> addr=0x${hex()} status=CORRUPTED`;
-    }
-
-    function triggerBsod() {
-      if (startedBsod) return;
-      startedBsod = true;
-      clearAll();
-
-      nightScene.classList.remove("active");
-      bsodScene.classList.add("active", "panic");
-      codeDump.textContent = "";
-      let pct = 0;
-      bsodProgress.textContent = "Собирается информация об ошибке: 0%";
-
-      playCrashSound();
-
-      progressInterval = setInterval(() => {
-        pct += Math.floor(Math.random() * 19) + 11;
-        if (pct >= 100) {
-          pct = 100;
-          clearInterval(progressInterval);
-        }
-        bsodProgress.textContent = `Собирается информация об ошибке: ${pct}%`;
-      }, 220);
-
-      let lines = 0;
-      codeInterval = 
+    startSequence();
+  </script>
+</body>
+</html>
