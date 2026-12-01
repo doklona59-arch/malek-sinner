@@ -14,9 +14,10 @@
       color: #f8fafc;
       font-family: "Courier New", Courier, monospace;
       user-select: none;
+      -webkit-tap-highlight-color: transparent;
     }
 
-    /* Хакерский дождь поверх фона */
+    /* Хакерский дождь */
     #matrixRain {
       position: fixed;
       inset: 0;
@@ -24,25 +25,47 @@
       height: 100%;
       pointer-events: none;
       z-index: 2;
-      opacity: 0.34;
+      opacity: 0.36;
       mix-blend-mode: screen;
     }
 
-    /* Лёгкий шум / полосы старого экрана */
+    /* Лёгкий шум и полосы старого экрана */
     body::after {
       content: "";
       position: fixed;
       inset: 0;
       pointer-events: none;
-      z-index: 20;
+      z-index: 25;
       background: repeating-linear-gradient(
         to bottom,
-        rgba(255, 255, 255, 0.025) 0px,
-        rgba(255, 255, 255, 0.025) 1px,
+        rgba(255, 255, 255, 0.03) 0px,
+        rgba(255, 255, 255, 0.03) 1px,
         transparent 1px,
         transparent 3px
       );
       opacity: 0.45;
+    }
+
+    /* Кнопка звука */
+    .sound-toggle {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 30;
+      padding: 6px 10px;
+      font-family: inherit;
+      font-size: 0.72rem;
+      letter-spacing: 1px;
+      color: #e2e8f0;
+      background: rgba(10, 12, 20, 0.78);
+      border: 1px solid rgba(248, 250, 252, 0.28);
+      border-radius: 4px;
+      cursor: pointer;
+      backdrop-filter: blur(4px);
+    }
+    .sound-toggle.muted {
+      color: #fda4af;
+      border-color: rgba(255, 42, 85, 0.45);
     }
 
     .scene {
@@ -89,7 +112,7 @@
       margin-top: 14px;
       font-size: 0.68rem;
       letter-spacing: 2px;
-      color: rgba(134, 239, 172, 0.55);
+      color: rgba(134, 239, 172, 0.6);
       transform: rotate(1.5deg);
     }
     .night-hint {
@@ -100,7 +123,7 @@
       text-align: center;
       font-size: 0.75rem;
       letter-spacing: 1.5px;
-      color: rgba(203, 213, 225, 0.55);
+      color: rgba(203, 213, 225, 0.62);
       z-index: 4;
       animation: pulseHint 2s infinite;
     }
@@ -112,7 +135,7 @@
     }
     @keyframes pulseHint {
       0%, 100% { opacity: 0.35; }
-      50% { opacity: 0.85; }
+      50% { opacity: 0.9; }
     }
 
     /* 2. Экран смерти и коды */
@@ -123,7 +146,7 @@
       font-size: clamp(0.76rem, 3.3vw, 0.92rem);
       line-height: 1.42;
       overflow-y: auto;
-      padding-top: 22px;
+      padding-top: 48px;
       padding-bottom: 78px;
       z-index: 4;
     }
@@ -152,7 +175,7 @@
     .code-dump {
       margin-top: 10px;
       padding: 10px;
-      background: rgba(0, 0, 0, 0.34);
+      background: rgba(0, 0, 0, 0.36);
       border-left: 3px solid #93c5fd;
       white-space: pre-wrap;
       word-break: break-all;
@@ -189,46 +212,63 @@
       width: min(260px, 68vw);
       aspect-ratio: 3 / 4;
       margin-bottom: 14px;
-      border: 1px solid rgba(255, 42, 85, 0.55);
-      box-shadow: 0 0 30px rgba(255, 42, 85, 0.25), -5px 0 0 rgba(0, 240, 255, 0.25);
-      transform: rotate(-1.6deg);
-      background: #120914;
+      border: 1px solid rgba(255, 42, 85, 0.65);
+      box-shadow: 0 0 32px rgba(255, 42, 85, 0.32), -5px 0 0 rgba(0, 240, 255, 0.25);
+      transform: rotate(-1.5deg);
+      background: radial-gradient(circle at 50% 28%, #3b0d22 0%, #140712 65%, #070408 100%);
       overflow: hidden;
     }
     .malek-frame img {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      filter: contrast(1.18) saturate(0.85) brightness(0.92);
+      filter: contrast(1.14) saturate(0.95) brightness(0.96);
       display: block;
     }
-    .malek-fallback {
+    .malek-silhouette {
       display: none;
       width: 100%;
       height: 100%;
-      padding: 16px;
+      position: relative;
       align-items: center;
       justify-content: center;
       flex-direction: column;
-      color: #fda4af;
-      font-size: 0.78rem;
-      line-height: 1.45;
-      background: radial-gradient(circle at top, #3b0d1e, #0c060d);
+      background:
+        radial-gradient(circle at 50% 34%, rgba(255, 42, 85, 0.24), transparent 58%),
+        linear-gradient(180deg, #160916 0%, #070409 100%);
+    }
+    .malek-silhouette::before {
+      content: "";
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      background: #050307;
+      box-shadow: 0 0 24px rgba(255, 42, 85, 0.45);
+      margin-bottom: 8px;
+    }
+    .malek-silhouette::after {
+      content: "";
+      width: 148px;
+      height: 110px;
+      border-radius: 60px 60px 12px 12px;
+      background: #050307;
+      box-shadow: 0 -4px 20px rgba(168, 85, 247, 0.25);
     }
     .malek-frame.img-error img { display: none; }
-    .malek-frame.img-error .malek-fallback { display: flex; }
+    .malek-frame.img-error .malek-silhouette { display: flex; }
 
     .malek-caption {
       position: absolute;
       left: 6px;
       bottom: 6px;
-      padding: 2px 6px;
+      padding: 2px 7px;
       font-size: 0.62rem;
       letter-spacing: 1.5px;
       text-transform: uppercase;
-      background: rgba(5, 5, 10, 0.82);
-      color: #f9a8d4;
+      background: rgba(5, 5, 10, 0.85);
+      color: #fda4af;
       border-left: 2px solid #ff2a55;
+      z-index: 2;
     }
 
     .iseyou-text {
@@ -261,7 +301,7 @@
       letter-spacing: 0.08em;
       text-transform: uppercase;
       transform: rotate(-1.4deg);
-      animation: omonFlash 0.38s infinite alternate;
+      animation: omonFlash 0.36s infinite alternate;
     }
     .omon-banner.show {
       display: block;
@@ -304,13 +344,14 @@
 </head>
 <body>
   <canvas id="matrixRain"></canvas>
+  <button id="soundToggle" class="sound-toggle" type="button">🔊 ЗВУК: ВКЛ</button>
 
   <!-- Этап 1: чисто первое что видит человек -->
   <section id="nightScene" class="scene active">
     <div class="night-sub">NOCTURNE // 00:00</div>
     <div class="night-title">благославенна ночь, мой дорогой друг</div>
     <div class="night-tag">// сырой узел · без глянца</div>
-    <div class="night-hint" id="nightHint">нажми или подожди...</div>
+    <div class="night-hint" id="nightHint">нажми для звука или подожди...</div>
   </section>
 
   <!-- Этап 2: экран смерти и коды -->
@@ -325,10 +366,7 @@
   <div id="iSeeYouBox" class="iseyou-overlay">
     <div class="malek-frame" id="malekFrame">
       <img id="malekImg" src="" alt="Малек — Секрет небес" />
-      <div class="malek-fallback">
-        <div>MALEK // HS</div>
-        <div>Вставь прямую ссылку на арт Малека в MALEK_IMAGE_URL</div>
-      </div>
+      <div class="malek-silhouette" aria-hidden="true"></div>
       <div class="malek-caption">MALEK · HS</div>
     </div>
 
@@ -339,20 +377,80 @@
       <span class="omon-sub">SIGNAL LOCKED // ДВЕРЬ НЕ ОТКРЫВАТЬ</span>
     </div>
 
-    <button class="replay-btn" id="replayBtn">повторить с начала</button>
+    <button class="replay-btn" id="replayBtn" type="button">повторить с начала</button>
   </div>
 
   <script>
-    // Вставь сюда прямую ссылку на картинку Малека (.jpg / .png / .webp), например из репозитория на GitHub:
-    // "https://raw.githubusercontent.com/doklona59-arch/malek-sinner/main/malek.jpg"
-    const MALEK_IMAGE_URL = "https://raw.githubusercontent.com/doklona59-arch/malek-sinner/main/malek.jpg";
+    // Картинка 7354.jpg в репозитории (рядом с index.html)
+    const MALEK_IMAGE_CANDIDATES = [
+      "./7354.jpg",
+      "https://raw.githubusercontent.com/doklona59-arch/malek-sinner/main/7354.jpg"
+    ];
+
+    // По желанию: прямая ссылка на свой трек/звук (.mp3 / .ogg)
+    const CUSTOM_AUDIO_URL = "";
 
     const malekFrame = document.getElementById("malekFrame");
     const malekImg = document.getElementById("malekImg");
-    malekImg.src = MALEK_IMAGE_URL;
-    malekImg.onerror = () => {
-      malekFrame.classList.add("img-error");
-    };
+    const soundToggle = document.getElementById("soundToggle");
+
+    let soundEnabled = true;
+    let customAudio = null;
+    let audioCtx = null;
+
+    if (CUSTOM_AUDIO_URL) {
+      customAudio = new Audio(CUSTOM_AUDIO_URL);
+      customAudio.loop = true;
+      customAudio.volume = 0.65;
+    }
+
+    let imgCandidateIdx = 0;
+    function loadMalekImage() {
+      if (imgCandidateIdx >= MALEK_IMAGE_CANDIDATES.length) {
+        malekFrame.classList.add("img-error");
+        return;
+      }
+      malekImg.src = MALEK_IMAGE_CANDIDATES[imgCandidateIdx++];
+    }
+    malekImg.onerror = loadMalekImage;
+    loadMalekImage();
+
+    function ensureAudio() {
+      if (!soundEnabled) return null;
+      try {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+        if (customAudio && customAudio.paused) {
+          customAudio.play().catch(() => {});
+        }
+        return audioCtx;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    soundToggle.addEventListener("click", (e) => {
+      e.stopPropagation();
+      soundEnabled = !soundEnabled;
+      if (soundEnabled) {
+        soundToggle.textContent = "🔊 ЗВУК: ВКЛ";
+        soundToggle.classList.remove("muted");
+        ensureAudio();
+        playNightTone();
+      } else {
+        soundToggle.textContent = "🔇 ЗВУК: ВЫКЛ";
+        soundToggle.classList.add("muted");
+        if (customAudio) customAudio.pause();
+      }
+    });
+
+    ["pointerdown", "touchstart", "click"].forEach((ev) => {
+      window.addEventListener(ev, () => {
+        ensureAudio();
+      }, { once: false, passive: true });
+    });
 
     // Хакерский дождь
     const canvas = document.getElementById("matrixRain");
@@ -379,7 +477,7 @@
       for (let i = 0; i < drops.length; i++) {
         const ch = glyphs[Math.floor(Math.random() * glyphs.length)];
         const isAlert = i % 9 === 0;
-        ctx.fillStyle = isAlert ? "rgba(255, 42, 85, 0.72)" : "rgba(74, 222, 128, 0.62)";
+        ctx.fillStyle = isAlert ? "rgba(255, 42, 85, 0.74)" : "rgba(74, 222, 128, 0.64)";
         ctx.fillText(ch, i * fontSize, drops[i] * fontSize);
 
         if (drops[i] * fontSize > canvas.height && Math.random() > 0.972) {
@@ -400,97 +498,123 @@
     let timers = [];
     let codeInterval = null;
     let progressInterval = null;
+    let sirenInterval = null;
     let startedBsod = false;
-    let audioCtx = null;
+
+    function stopSirenLoop() {
+      if (sirenInterval) {
+        clearInterval(sirenInterval);
+        sirenInterval = null;
+      }
+    }
 
     function clearAll() {
-      timers.forEach(t => clearTimeout(t));
+      timers.forEach((t) => clearTimeout(t));
       timers = [];
       if (codeInterval) clearInterval(codeInterval);
       if (progressInterval) clearInterval(progressInterval);
       codeInterval = null;
       progressInterval = null;
+      stopSirenLoop();
     }
 
     function playNightTone() {
+      const ctxAudio = ensureAudio();
+      if (!ctxAudio) return;
       try {
-        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-        if (audioCtx.state === "suspended") audioCtx.resume();
-        const freqs = [220, 277.18, 329.63, 440];
+        const freqs = [196, 246.94, 293.66, 392];
         freqs.forEach((f, idx) => {
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(f, audioCtx.currentTime + idx * 0.14);
-          gain.gain.setValueAtTime(0.0001, audioCtx.currentTime + idx * 0.14);
-          gain.gain.exponentialRampToValueAtTime(0.05, audioCtx.currentTime + idx * 0.14 + 0.12);
-          gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + idx * 0.14 + 1.4);
+          const osc = ctxAudio.createOscillator();
+          const gain = ctxAudio.createGain();
+          osc.type = "triangle";
+          const startAt = ctxAudio.currentTime + idx * 0.16;
+          osc.frequency.setValueAtTime(f, startAt);
+          gain.gain.setValueAtTime(0.0001, startAt);
+          gain.gain.exponentialRampToValueAtTime(0.08, startAt + 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.0001, startAt + 1.6);
           osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start(audioCtx.currentTime + idx * 0.14);
-          osc.stop(audioCtx.currentTime + idx * 0.14 + 1.5);
+          gain.connect(ctxAudio.destination);
+          osc.start(startAt);
+          osc.stop(startAt + 1.65);
         });
       } catch (e) {}
     }
 
     function playCrashSound() {
+      const ctxAudio = ensureAudio();
+      if (!ctxAudio) return;
       try {
-        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-        if (audioCtx.state === "suspended") audioCtx.resume();
-
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
+        const osc = ctxAudio.createOscillator();
+        const gain = ctxAudio.createGain();
         osc.type = "sawtooth";
-        osc.frequency.setValueAtTime(145, audioCtx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(42, audioCtx.currentTime + 0.55);
-        gain.gain.setValueAtTime(0.14, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.6);
+        osc.frequency.setValueAtTime(175, ctxAudio.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(38, ctxAudio.currentTime + 0.65);
+        gain.gain.setValueAtTime(0.18, ctxAudio.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctxAudio.currentTime + 0.7);
         osc.connect(gain);
-        gain.connect(audioCtx.destination);
+        gain.connect(ctxAudio.destination);
         osc.start();
-        osc.stop(audioCtx.currentTime + 0.62);
+        osc.stop(ctxAudio.currentTime + 0.72);
       } catch (e) {}
     }
 
     function playStareSound() {
+      const ctxAudio = ensureAudio();
+      if (!ctxAudio) return;
       try {
-        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-        if (audioCtx.state === "suspended") audioCtx.resume();
-
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
+        const osc = ctxAudio.createOscillator();
+        const gain = ctxAudio.createGain();
         osc.type = "square";
-        osc.frequency.setValueAtTime(92, audioCtx.currentTime);
-        osc.frequency.linearRampToValueAtTime(64, audioCtx.currentTime + 0.45);
-        gain.gain.setValueAtTime(0.09, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.5);
+        osc.frequency.setValueAtTime(110, ctxAudio.currentTime);
+        osc.frequency.linearRampToValueAtTime(55, ctxAudio.currentTime + 0.55);
+        gain.gain.setValueAtTime(0.13, ctxAudio.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctxAudio.currentTime + 0.6);
         osc.connect(gain);
-        gain.connect(audioCtx.destination);
+        gain.connect(ctxAudio.destination);
         osc.start();
-        osc.stop(audioCtx.currentTime + 0.52);
+        osc.stop(ctxAudio.currentTime + 0.62);
       } catch (e) {}
     }
 
-    function playOmonSiren() {
+    function playDoorKnock() {
+      const ctxAudio = ensureAudio();
+      if (!ctxAudio) return;
       try {
-        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-        if (audioCtx.state === "suspended") audioCtx.resume();
+        [0, 0.22, 0.44].forEach((offset, i) => {
+          const osc = ctxAudio.createOscillator();
+          const gain = ctxAudio.createGain();
+          const t = ctxAudio.currentTime + offset;
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(i === 2 ? 125 : 105, t);
+          osc.frequency.exponentialRampToValueAtTime(34, t + 0.14);
+          gain.gain.setValueAtTime(0.24, t);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.15);
+          osc.connect(gain);
+          gain.connect(ctxAudio.destination);
+          osc.start(t);
+          osc.stop(t + 0.16);
+        });
+      } catch (e) {}
+    }
 
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
+    function playOmonPulse() {
+      const ctxAudio = ensureAudio();
+      if (!ctxAudio) return;
+      try {
+        const osc = ctxAudio.createOscillator();
+        const gain = ctxAudio.createGain();
         osc.type = "sawtooth";
-        const now = audioCtx.currentTime;
-        osc.frequency.setValueAtTime(520, now);
-        osc.frequency.linearRampToValueAtTime(860, now + 0.35);
-        osc.frequency.linearRampToValueAtTime(520, now + 0.7);
-        osc.frequency.linearRampToValueAtTime(860, now + 1.05);
+        const now = ctxAudio.currentTime;
+        osc.frequency.setValueAtTime(540, now);
+        osc.frequency.linearRampToValueAtTime(880, now + 0.26);
+        osc.frequency.linearRampToValueAtTime(540, now + 0.52);
 
-        gain.gain.setValueAtTime(0.08, now);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.15);
+        gain.gain.setValueAtTime(0.11, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.56);
         osc.connect(gain);
-        gain.connect(audioCtx.destination);
+        gain.connect(ctxAudio.destination);
         osc.start(now);
-        osc.stop(now + 1.18);
+        osc.stop(now + 0.58);
       } catch (e) {}
     }
 
@@ -532,48 +656,4 @@
       let lines = 0;
       codeInterval = setInterval(() => {
         lines++;
-        const current = codeDump.textContent.split("\n").filter(Boolean);
-        current.push(randomHexLine());
-        if (current.length > 14) current.shift();
-        codeDump.textContent = current.join("\n");
-
-        if (lines >= 12) {
-          clearInterval(codeInterval);
-          clearInterval(progressInterval);
-          bsodScene.classList.remove("panic");
-          iSeeYouBox.classList.add("show");
-          playStareSound();
-
-          timers.push(setTimeout(() => {
-            omonBanner.classList.add("show");
-            playOmonSiren();
-          }, 1500));
-        }
-      }, 150);
-    }
-
-    function startSequence() {
-      clearAll();
-      startedBsod = false;
-      omonBanner.classList.remove("show");
-      iSeeYouBox.classList.remove("show");
-      bsodScene.classList.remove("active", "panic");
-      nightScene.classList.add("active");
-
-      timers.push(setTimeout(triggerBsod, 3600));
-    }
-
-    nightScene.addEventListener("click", () => {
-      playNightTone();
-      timers.push(setTimeout(triggerBsod, 550));
-    });
-
-    replayBtn.addEventListener("click", () => {
-      playNightTone();
-      startSequence();
-    });
-
-    startSequence();
-  </script>
-</body>
-</html>
+        const current = codeDump.textContent.split("\n").filter(Boolea
