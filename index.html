@@ -10,7 +10,7 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #05060b;
+      background: #040607;
       color: #f8fafc;
       font-family: "Courier New", Courier, monospace;
       user-select: none;
@@ -18,14 +18,15 @@
       touch-action: manipulation;
     }
 
+    /* Хакерский дождь в реальном времени на весь фон сайта */
     #matrixRain {
       position: fixed;
       inset: 0;
-      width: 100%;
-      height: 100%;
+      width: 100vw;
+      height: 100vh;
       pointer-events: none;
-      z-index: 2;
-      opacity: 0.36;
+      z-index: 3;
+      opacity: 0.78;
       mix-blend-mode: screen;
     }
 
@@ -34,15 +35,15 @@
       position: fixed;
       inset: 0;
       pointer-events: none;
-      z-index: 25;
+      z-index: 26;
       background: repeating-linear-gradient(
         to bottom,
-        rgba(255, 255, 255, 0.03) 0px,
-        rgba(255, 255, 255, 0.03) 1px,
+        rgba(255, 255, 255, 0.025) 0px,
+        rgba(255, 255, 255, 0.025) 1px,
         transparent 1px,
         transparent 3px
       );
-      opacity: 0.45;
+      opacity: 0.35;
     }
 
     .sound-toggle {
@@ -56,8 +57,8 @@
       font-weight: 700;
       letter-spacing: 1px;
       color: #f8fafc;
-      background: rgba(15, 18, 32, 0.94);
-      border: 1px solid rgba(248, 250, 252, 0.45);
+      background: rgba(8, 12, 16, 0.92);
+      border: 1px solid rgba(134, 239, 172, 0.45);
       border-radius: 5px;
       cursor: pointer;
       pointer-events: auto;
@@ -82,16 +83,17 @@
       display: flex;
     }
 
+    /* Полупрозрачный ночной слой поверх живого матричного дождя */
     #nightScene {
       align-items: center;
       text-align: center;
-      background: radial-gradient(circle at 50% 25%, #1d1636 0%, #090812 62%, #040407 100%);
+      background: radial-gradient(circle at 50% 25%, rgba(29, 22, 54, 0.58) 0%, rgba(9, 8, 18, 0.72) 62%, rgba(4, 4, 7, 0.82) 100%);
     }
     .night-sub {
       font-size: 0.74rem;
       letter-spacing: 3px;
       text-transform: uppercase;
-      color: rgba(226, 232, 240, 0.58);
+      color: rgba(226, 232, 240, 0.72);
       margin-bottom: 16px;
       transform: rotate(-1.2deg);
       pointer-events: none;
@@ -103,7 +105,7 @@
       font-size: clamp(1.5rem, 6.4vw, 2.45rem);
       line-height: 1.32;
       color: #f5e9ff;
-      text-shadow: 0 0 24px rgba(192, 132, 252, 0.45), 0 0 48px rgba(125, 211, 252, 0.2);
+      text-shadow: 0 0 24px rgba(192, 132, 252, 0.55), 0 0 48px rgba(74, 222, 128, 0.2);
       max-width: 520px;
       transform: translateY(10px) rotate(0.8deg);
       pointer-events: none;
@@ -114,7 +116,7 @@
       margin-top: 14px;
       font-size: 0.68rem;
       letter-spacing: 2px;
-      color: rgba(134, 239, 172, 0.6);
+      color: rgba(134, 239, 172, 0.78);
       transform: rotate(1.5deg);
       pointer-events: none;
     }
@@ -126,7 +128,7 @@
       text-align: center;
       font-size: 0.75rem;
       letter-spacing: 1.5px;
-      color: rgba(203, 213, 225, 0.75);
+      color: rgba(203, 213, 225, 0.82);
       z-index: 6;
       pointer-events: none;
       animation: pulseHint 2s infinite;
@@ -144,7 +146,7 @@
 
     #bsodScene {
       justify-content: flex-start;
-      background: rgba(10, 36, 114, 0.96);
+      background: rgba(10, 36, 114, 0.88);
       color: #eef6ff;
       font-size: clamp(0.76rem, 3.3vw, 0.92rem);
       line-height: 1.42;
@@ -179,7 +181,7 @@
     .code-dump {
       margin-top: 10px;
       padding: 10px;
-      background: rgba(0, 0, 0, 0.36);
+      background: rgba(0, 0, 0, 0.42);
       border-left: 3px solid #93c5fd;
       white-space: pre-line;
       word-break: break-all;
@@ -194,7 +196,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      background: rgba(4, 4, 8, 0.97);
+      background: rgba(4, 4, 8, 0.84);
       z-index: 35;
       padding: 18px;
       text-align: center;
@@ -208,7 +210,7 @@
     @keyframes flashIn {
       0% { opacity: 0; background: #ffffff; }
       50% { opacity: 1; background: #26040b; }
-      100% { opacity: 1; background: rgba(4, 4, 8, 0.97); }
+      100% { opacity: 1; background: rgba(4, 4, 8, 0.84); }
     }
 
     .malek-frame {
@@ -216,8 +218,8 @@
       width: min(260px, 68vw);
       aspect-ratio: 3 / 4;
       margin-bottom: 14px;
-      border: 1px solid rgba(255, 42, 85, 0.65);
-      box-shadow: 0 0 32px rgba(255, 42, 85, 0.32), -5px 0 0 rgba(0, 240, 255, 0.25);
+      border: 1px solid rgba(255, 42, 85, 0.72);
+      box-shadow: 0 0 32px rgba(255, 42, 85, 0.36), -5px 0 0 rgba(0, 240, 255, 0.25);
       transform: rotate(-1.5deg);
       background: radial-gradient(circle at 50% 28%, #3b0d22 0%, #140712 65%, #070408 100%);
       overflow: hidden;
@@ -372,7 +374,7 @@
 
   <div id="iSeeYouBox" class="iseyou-overlay">
     <div class="malek-frame" id="malekFrame">
-      <img id="malekImg" src="" alt="Малек — Секрет небес" />
+      <img id="malekImg" src="./7354.jpg" alt="Малек — Секрет небес" />
       <div class="malek-silhouette" aria-hidden="true"></div>
       <div class="malek-caption">MALEK · HS</div>
     </div>
@@ -389,7 +391,15 @@
 
   <script>
     const MALEK_IMAGE_CANDIDATES = [
+      "https://i.imgur.com/PWdtXcS.jpg",
+      "https://i.imgur.com/PWdtXcS.png",
+      "https://i.imgur.com/PWdtXcS.jpeg",
+      "https://i.imgur.com/PWdtXcS.webp",
       "./7354.jpg",
+      "./malek.jpg",
+      "./malek.png",
+      "./malek.jpeg",
+      "./malek.webp",
       "https://raw.githubusercontent.com/doklona59-arch/malek-sinner/main/7354.jpg"
     ];
 
@@ -420,8 +430,16 @@
         malekFrame.classList.add("img-error");
         return;
       }
-      malekImg.src = MALEK_IMAGE_CANDIDATES[imgCandidateIdx++];
+      const nextSrc = MALEK_IMAGE_CANDIDATES[imgCandidateIdx++];
+      if (nextSrc.indexOf("i.imgur.com") !== -1) {
+        malekImg.src = nextSrc;
+      } else {
+        malekImg.src = nextSrc + (nextSrc.indexOf("?") === -1 ? "?v=" + Date.now() : "");
+      }
     }
+    malekImg.onload = function () {
+      malekFrame.classList.remove("img-error");
+    };
     malekImg.onerror = loadMalekImage;
     loadMalekImage();
 
@@ -591,7 +609,7 @@
           pct = 100;
           clearInterval(progressInterval);
         }
-        bsodProgress.textContent = "Собирается информация об ошибке: " + pct + "%";
+        bsodProgress.textContent = "Собирается информация об ошибке: 0%".replace("0%", pct + "%");
       }, 220);
 
       let lines = 0;
@@ -599,7 +617,8 @@
         lines++;
         dumpLines.push(randomHexLine());
         if (dumpLines.length > 14) dumpLines.shift();
-        codeDump.textContent = dumpLines.join("\n");
+        codeDump.textContent = dumpLines.join("
+");
 
         if (lines >= 12) {
           clearInterval(codeInterval);
@@ -672,43 +691,78 @@
       playNightTone();
       startSequence();
     });
+    replayBtn.addEventListener("click", function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      ensureAudio();
+      playNightTone();
+      startSequence();
+    });
 
-    // Хакерский дождь
+    // Живой хакерский дождь в реальном времени на весь фон сайта
     const canvas = document.getElementById("matrixRain");
     const ctx = canvas.getContext("2d");
-    const glyphs = "01アイウエオカキクケコ<>/\*#?!$%&@NIGHTEYESEE";
+    const glyphs = "01アイウエオカキクケコサシスセソタチツテト<>/\*#?!$%&@NIGHTEYESEE0101";
     const fontSize = 15;
     let columns = 0;
     let drops = [];
+    let speeds = [];
 
     function resizeRain() {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-      columns = Math.max(1, Math.floor(canvas.width / fontSize));
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      columns = Math.max(1, Math.floor(w / fontSize));
       drops = Array.from({ length: columns }, function () {
-        return Math.random() * (canvas.height / fontSize);
+        return Math.random() * (h / fontSize);
+      });
+      speeds = Array.from({ length: columns }, function () {
+        return 0.72 + Math.random() * 0.65;
       });
     }
     window.addEventListener("resize", resizeRain);
     resizeRain();
 
-    setInterval(function () {
-      ctx.fillStyle = "rgba(5, 6, 11, 0.08)";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.font = fontSize + 'px "Courier New", monospace';
+    let lastRainTime = 0;
+    function renderMatrixRain(now) {
+      if (now - lastRainTime >= 42) {
+        lastRainTime = now;
+        const w = window.innerWidth;
+        const h = window.innerHeight;
 
-      for (let i = 0; i < drops.length; i++) {
-        const ch = glyphs[Math.floor(Math.random() * glyphs.length)];
-        const isAlert = i % 9 === 0;
-        ctx.fillStyle = isAlert ? "rgba(255, 42, 85, 0.74)" : "rgba(74, 222, 128, 0.64)";
-        ctx.fillText(ch, i * fontSize, drops[i] * fontSize);
+        ctx.fillStyle = "rgba(4, 6, 8, 0.14)";
+        ctx.fillRect(0, 0, w, h);
+        ctx.font = fontSize + 'px "Courier New", monospace';
 
-        if (drops[i] * fontSize > canvas.height && Math.random() > 0.972) {
-          drops[i] = 0;
+        for (let i = 0; i < drops.length; i++) {
+          const ch = glyphs[Math.floor(Math.random() * glyphs.length)];
+          const x = i * fontSize;
+          const y = drops[i] * fontSize;
+
+          if (i % 10 === 0) {
+            ctx.fillStyle = "#ff5c7a";
+          } else if (Math.random() > 0.88) {
+            ctx.fillStyle = "#dcfce7";
+          } else {
+            ctx.fillStyle = "#22c55e";
+          }
+
+          ctx.fillText(ch, x, y);
+
+          if (y > h && Math.random() > 0.968) {
+            drops[i] = 0;
+            speeds[i] = 0.72 + Math.random() * 0.65;
+          }
+          drops[i] += speeds[i];
         }
-        drops[i] += 0.75 + Math.random() * 0.45;
       }
-    }, 45);
+      requestAnimationFrame(renderMatrixRain);
+    }
+    requestAnimationFrame(renderMatrixRain);
 
     startSequence();
   </script>
