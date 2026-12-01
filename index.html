@@ -1,1 +1,787 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BLESSED NIGHT // I SEE YOU</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #040607;
+      color: #f8fafc;
+      font-family: "Courier New", Courier, monospace;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
 
+    /* Хакерский дождь в реальном времени на весь фон сайта */
+    #matrixRain {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 3;
+      opacity: 0.78;
+      mix-blend-mode: screen;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 26;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0.025) 0px,
+        rgba(255, 255, 255, 0.025) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      opacity: 0.35;
+    }
+
+    .sound-toggle {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 60;
+      padding: 10px 14px;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: #f8fafc;
+      background: rgba(8, 12, 16, 0.92);
+      border: 1px solid rgba(134, 239, 172, 0.45);
+      border-radius: 5px;
+      cursor: pointer;
+      pointer-events: auto;
+    }
+    .sound-toggle.muted {
+      color: #fda4af;
+      border-color: rgba(255, 42, 85, 0.65);
+    }
+
+    .scene {
+      position: fixed;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      padding: 24px;
+      z-index: 5;
+      pointer-events: auto;
+      cursor: pointer;
+    }
+    .scene.active {
+      display: flex;
+    }
+
+    /* Полупрозрачный ночной слой поверх живого матричного дождя */
+    #nightScene {
+      align-items: center;
+      text-align: center;
+      background: radial-gradient(circle at 50% 25%, rgba(29, 22, 54, 0.58) 0%, rgba(9, 8, 18, 0.72) 62%, rgba(4, 4, 7, 0.82) 100%);
+    }
+    .night-sub {
+      font-size: 0.74rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: rgba(226, 232, 240, 0.72);
+      margin-bottom: 16px;
+      transform: rotate(-1.2deg);
+      pointer-events: none;
+      opacity: 0;
+      animation: fadeSlow 1.3s ease forwards;
+    }
+    .night-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.5rem, 6.4vw, 2.45rem);
+      line-height: 1.32;
+      color: #f5e9ff;
+      text-shadow: 0 0 24px rgba(192, 132, 252, 0.55), 0 0 48px rgba(74, 222, 128, 0.2);
+      max-width: 520px;
+      transform: translateY(10px) rotate(0.8deg);
+      pointer-events: none;
+      opacity: 0;
+      animation: revealNight 1.7s cubic-bezier(0.22, 1, 0.36, 1) 0.2s forwards;
+    }
+    .night-tag {
+      margin-top: 14px;
+      font-size: 0.68rem;
+      letter-spacing: 2px;
+      color: rgba(134, 239, 172, 0.78);
+      transform: rotate(1.5deg);
+      pointer-events: none;
+    }
+    .night-hint {
+      position: fixed;
+      bottom: 24px;
+      left: 0;
+      right: 0;
+      text-align: center;
+      font-size: 0.75rem;
+      letter-spacing: 1.5px;
+      color: rgba(203, 213, 225, 0.82);
+      z-index: 6;
+      pointer-events: none;
+      animation: pulseHint 2s infinite;
+    }
+    @keyframes fadeSlow {
+      to { opacity: 1; }
+    }
+    @keyframes revealNight {
+      to { opacity: 1; transform: translateY(0) rotate(0.8deg); }
+    }
+    @keyframes pulseHint {
+      0%, 100% { opacity: 0.45; }
+      50% { opacity: 0.95; }
+    }
+
+    #bsodScene {
+      justify-content: flex-start;
+      background: rgba(10, 36, 114, 0.88);
+      color: #eef6ff;
+      font-size: clamp(0.76rem, 3.3vw, 0.92rem);
+      line-height: 1.42;
+      overflow-y: auto;
+      padding-top: 62px;
+      padding-bottom: 78px;
+      z-index: 10;
+      cursor: default;
+    }
+    #bsodScene.panic {
+      animation: screenShake 0.22s steps(2, end) infinite;
+    }
+    @keyframes screenShake {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      25% { transform: translate(-4px, 2px) rotate(-0.4deg); }
+      50% { transform: translate(4px, -2px) rotate(0.4deg); }
+      75% { transform: translate(-3px, -1px) rotate(-0.2deg); }
+      100% { transform: translate(2px, 2px) rotate(0.2deg); }
+    }
+    .bsod-sad {
+      font-size: clamp(2.6rem, 11vw, 4rem);
+      line-height: 1;
+      margin-bottom: 12px;
+      transform: rotate(-3deg);
+      display: inline-block;
+    }
+    .bsod-head {
+      font-weight: 700;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+    .code-dump {
+      margin-top: 10px;
+      padding: 10px;
+      background: rgba(0, 0, 0, 0.42);
+      border-left: 3px solid #93c5fd;
+      white-space: pre-line;
+      word-break: break-all;
+      font-size: clamp(0.68rem, 2.9vw, 0.8rem);
+      color: #dbeafe;
+    }
+
+    .iseyou-overlay {
+      position: fixed;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: rgba(4, 4, 8, 0.84);
+      z-index: 35;
+      padding: 18px;
+      text-align: center;
+      overflow-y: auto;
+      pointer-events: auto;
+    }
+    .iseyou-overlay.show {
+      display: flex;
+      animation: flashIn 0.16s steps(2, end);
+    }
+    @keyframes flashIn {
+      0% { opacity: 0; background: #ffffff; }
+      50% { opacity: 1; background: #26040b; }
+      100% { opacity: 1; background: rgba(4, 4, 8, 0.84); }
+    }
+
+    .malek-frame {
+      position: relative;
+      width: min(260px, 68vw);
+      aspect-ratio: 3 / 4;
+      margin-bottom: 14px;
+      border: 1px solid rgba(255, 42, 85, 0.72);
+      box-shadow: 0 0 32px rgba(255, 42, 85, 0.36), -5px 0 0 rgba(0, 240, 255, 0.25);
+      transform: rotate(-1.5deg);
+      background: radial-gradient(circle at 50% 28%, #3b0d22 0%, #140712 65%, #070408 100%);
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .malek-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: contrast(1.14) saturate(0.95) brightness(0.96);
+      display: block;
+    }
+    .malek-silhouette {
+      display: none;
+      width: 100%;
+      height: 100%;
+      position: relative;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      background:
+        radial-gradient(circle at 50% 34%, rgba(255, 42, 85, 0.24), transparent 58%),
+        linear-gradient(180deg, #160916 0%, #070409 100%);
+    }
+    .malek-silhouette::before {
+      content: "";
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      background: #050307;
+      box-shadow: 0 0 24px rgba(255, 42, 85, 0.45);
+      margin-bottom: 8px;
+    }
+    .malek-silhouette::after {
+      content: "";
+      width: 148px;
+      height: 110px;
+      border-radius: 60px 60px 12px 12px;
+      background: #050307;
+      box-shadow: 0 -4px 20px rgba(168, 85, 247, 0.25);
+    }
+    .malek-frame.img-error img { display: none; }
+    .malek-frame.img-error .malek-silhouette { display: flex; }
+
+    .malek-caption {
+      position: absolute;
+      left: 6px;
+      bottom: 6px;
+      padding: 2px 7px;
+      font-size: 0.62rem;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      background: rgba(5, 5, 10, 0.85);
+      color: #fda4af;
+      border-left: 2px solid #ff2a55;
+      z-index: 2;
+    }
+
+    .iseyou-text {
+      font-size: clamp(2.4rem, 12vw, 4.6rem);
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      color: #ff2a55;
+      text-shadow:
+        -3px 0 #00f0ff,
+        3px 0 #ffea00,
+        0 0 28px rgba(255, 42, 85, 0.75);
+      transform: skewX(-7deg) rotate(1deg);
+      pointer-events: none;
+      animation: glitchText 0.65s infinite;
+    }
+    @keyframes glitchText {
+      0%, 92%, 100% { transform: skewX(-7deg) rotate(1deg) translate(0, 0); }
+      94% { transform: skewX(8deg) rotate(-1deg) translate(-4px, 1px); }
+      97% { transform: skewX(-10deg) rotate(1.5deg) translate(4px, -1px); }
+    }
+
+    .omon-banner {
+      display: none;
+      margin-top: 14px;
+      padding: 10px 16px;
+      border: 2px solid #ef4444;
+      background: #1a0609;
+      color: #ffffff;
+      font-weight: 900;
+      font-size: clamp(1rem, 4.8vw, 1.45rem);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      transform: rotate(-1.4deg);
+      pointer-events: none;
+      animation: omonFlash 0.36s infinite alternate;
+    }
+    .omon-banner.show {
+      display: block;
+    }
+    .omon-sub {
+      display: block;
+      margin-top: 3px;
+      font-size: 0.68rem;
+      font-weight: 400;
+      letter-spacing: 1.5px;
+      color: #93c5fd;
+    }
+    @keyframes omonFlash {
+      0% {
+        background: #7f1d1d;
+        box-shadow: 0 0 18px rgba(239, 68, 68, 0.85);
+      }
+      100% {
+        background: #1e1b4b;
+        box-shadow: 0 0 18px rgba(59, 130, 246, 0.85);
+      }
+    }
+
+    .replay-btn {
+      position: relative;
+      z-index: 45;
+      margin-top: 20px;
+      padding: 12px 20px;
+      background: rgba(15, 18, 30, 0.92);
+      color: #f8fafc;
+      border: 1px dashed rgba(248, 250, 252, 0.7);
+      font-family: inherit;
+      font-size: 0.85rem;
+      letter-spacing: 1px;
+      cursor: pointer;
+      pointer-events: auto;
+      transform: rotate(0.8deg);
+    }
+    .replay-btn:active {
+      background: rgba(255, 255, 255, 0.24);
+    }
+  </style>
+</head>
+<body>
+  <canvas id="matrixRain"></canvas>
+  <button id="soundToggle" class="sound-toggle" type="button" onclick="window.__toggleSound && window.__toggleSound(event)">🔊 ЗВУК: ВКЛ</button>
+
+  <section id="nightScene" class="scene active">
+    <div class="night-sub">NOCTURNE // 00:00</div>
+    <div class="night-title">благославенна ночь, мой дорогой друг</div>
+    <div class="night-tag">// сырой узел · без глянца</div>
+    <div class="night-hint" id="nightHint">нажми для звука или подожди...</div>
+  </section>
+
+  <section id="bsodScene" class="scene">
+    <div class="bsod-sad">:(</div>
+    <div class="bsod-head">Ваш узел столкнулся с критической ошибкой и требует перезагрузки.</div>
+    <div id="bsodProgress">Собирается информация об ошибке: 0%</div>
+    <div class="code-dump" id="codeDump"></div>
+  </section>
+
+  <div id="iSeeYouBox" class="iseyou-overlay">
+    <div class="malek-frame" id="malekFrame">
+      <img id="malekImg" src="./7354.jpg" alt="Малек — Секрет небес" />
+      <div class="malek-silhouette" aria-hidden="true"></div>
+      <div class="malek-caption">MALEK · HS</div>
+    </div>
+
+    <div class="iseyou-text">I SEE YOU”</div>
+
+    <div id="omonBanner" class="omon-banner">
+      ЗА ВАМИ ВЫЕХАЛ ОМОН
+      <span class="omon-sub">SIGNAL LOCKED // ДВЕРЬ НЕ ОТКРЫВАТЬ</span>
+    </div>
+
+    <button class="replay-btn" id="replayBtn" type="button">повторить с начала</button>
+  </div>
+
+  <script>
+(function () {
+  var malekFrame = document.getElementById("malekFrame");
+  var malekImg = document.getElementById("malekImg");
+  var soundToggle = document.getElementById("soundToggle");
+  var nightHint = document.getElementById("nightHint");
+  var nightScene = document.getElementById("nightScene");
+  var bsodScene = document.getElementById("bsodScene");
+  var bsodProgress = document.getElementById("bsodProgress");
+  var codeDump = document.getElementById("codeDump");
+  var iSeeYouBox = document.getElementById("iSeeYouBox");
+  var omonBanner = document.getElementById("omonBanner");
+  var replayBtn = document.getElementById("replayBtn");
+
+  var MALEK_IMAGE_CANDIDATES = [
+    "https://i.imgur.com/PWdtXcS.jpg",
+    "https://i.imgur.com/PWdtXcS.png",
+    "https://i.imgur.com/PWdtXcS.jpeg",
+    "https://i.imgur.com/PWdtXcS.webp",
+    "./7354.jpg",
+    "./malek.jpg",
+    "./malek.png",
+    "./malek.webp",
+    "https://raw.githubusercontent.com/doklona59-arch/malek-sinner/main/7354.jpg"
+  ];
+
+  var soundEnabled = true;
+  var audioCtx = null;
+  var timers = [];
+  var codeInterval = null;
+  var progressInterval = null;
+  var sirenInterval = null;
+  var startedBsod = false;
+  var dumpLines = [];
+  var imgCandidateIdx = 0;
+  var lastTapTime = 0;
+
+  function loadMalekImage() {
+    if (!malekImg || !malekFrame) return;
+    if (imgCandidateIdx >= MALEK_IMAGE_CANDIDATES.length) {
+      malekFrame.classList.add("img-error");
+      return;
+    }
+    var nextSrc = MALEK_IMAGE_CANDIDATES[imgCandidateIdx++];
+    try {
+      malekImg.src = nextSrc;
+    } catch (e) {
+      loadMalekImage();
+    }
+  }
+
+  if (malekImg) {
+    malekImg.onload = function () {
+      if (malekFrame) malekFrame.classList.remove("img-error");
+    };
+    malekImg.onerror = loadMalekImage;
+  }
+  loadMalekImage();
+
+  function ensureAudio() {
+    if (!soundEnabled) return null;
+    try {
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === "suspended" && typeof audioCtx.resume === "function") {
+        audioCtx.resume().catch(function () {});
+      }
+      return audioCtx;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function playToneSequence(freqs, type, dur, peakGain, stepDelay) {
+    var ctxA = ensureAudio();
+    if (!ctxA) return;
+    try {
+      for (var i = 0; i < freqs.length; i++) {
+        var osc = ctxA.createOscillator();
+        var gain = ctxA.createGain();
+        osc.type = type;
+        var t = ctxA.currentTime + i * stepDelay;
+        osc.frequency.setValueAtTime(freqs[i], t);
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.exponentialRampToValueAtTime(peakGain, t + 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        osc.connect(gain);
+        gain.connect(ctxA.destination);
+        osc.start(t);
+        osc.stop(t + dur + 0.05);
+      }
+    } catch (e) {}
+  }
+
+  function playNightTone() {
+    playToneSequence([196, 246.94, 293.66, 392], "triangle", 1.3, 0.08, 0.14);
+  }
+
+  function playCrashSound() {
+    var ctxA = ensureAudio();
+    if (!ctxA) return;
+    try {
+      var osc = ctxA.createOscillator();
+      var gain = ctxA.createGain();
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(175, ctxA.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(38, ctxA.currentTime + 0.65);
+      gain.gain.setValueAtTime(0.16, ctxA.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctxA.currentTime + 0.7);
+      osc.connect(gain);
+      gain.connect(ctxA.destination);
+      osc.start();
+      osc.stop(ctxA.currentTime + 0.72);
+    } catch (e) {}
+  }
+
+  function playStareSound() {
+    var ctxA = ensureAudio();
+    if (!ctxA) return;
+    try {
+      var osc = ctxA.createOscillator();
+      var gain = ctxA.createGain();
+      osc.type = "square";
+      osc.frequency.setValueAtTime(110, ctxA.currentTime);
+      osc.frequency.linearRampToValueAtTime(55, ctxA.currentTime + 0.55);
+      gain.gain.setValueAtTime(0.12, ctxA.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctxA.currentTime + 0.6);
+      osc.connect(gain);
+      gain.connect(ctxA.destination);
+      osc.start();
+      osc.stop(ctxA.currentTime + 0.62);
+    } catch (e) {}
+  }
+
+  function playDoorKnock() {
+    playToneSequence([105, 105, 125], "sine", 0.14, 0.22, 0.22);
+  }
+
+  function playOmonPulse() {
+    var ctxA = ensureAudio();
+    if (!ctxA) return;
+    try {
+      var osc = ctxA.createOscillator();
+      var gain = ctxA.createGain();
+      osc.type = "sawtooth";
+      var now = ctxA.currentTime;
+      osc.frequency.setValueAtTime(540, now);
+      osc.frequency.linearRampToValueAtTime(880, now + 0.26);
+      osc.frequency.linearRampToValueAtTime(540, now + 0.52);
+      gain.gain.setValueAtTime(0.1, now);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.56);
+      osc.connect(gain);
+      gain.connect(ctxA.destination);
+      osc.start(now);
+      osc.stop(now + 0.58);
+    } catch (e) {}
+  }
+
+  function stopSirenLoop() {
+    if (sirenInterval) {
+      clearInterval(sirenInterval);
+      sirenInterval = null;
+    }
+  }
+
+  function clearAll() {
+    for (var i = 0; i < timers.length; i++) {
+      clearTimeout(timers[i]);
+    }
+    timers = [];
+    if (codeInterval) {
+      clearInterval(codeInterval);
+      codeInterval = null;
+    }
+    if (progressInterval) {
+      clearInterval(progressInterval);
+      progressInterval = null;
+    }
+    stopSirenLoop();
+  }
+
+  function randomHexLine() {
+    function hex() {
+      return Math.floor(Math.random() * 0xffffffff).toString(16).padStart(8, "0").toUpperCase();
+    }
+    var codes = [
+      "0x000000EF",
+      "KERNEL_EYE_WATCHING",
+      "MALEK_PRESENCE_DETECTED",
+      "WATCHDOG_I_SEE_YOU",
+      "OMON_DISPATCH_0x7F"
+    ];
+    var tag = codes[Math.floor(Math.random() * codes.length)];
+    return "[" + hex() + ":" + hex() + "] " + tag + " -> addr=0x" + hex() + " status=CORRUPTED";
+  }
+
+  function triggerBsod() {
+    if (startedBsod) return;
+    startedBsod = true;
+    clearAll();
+
+    if (nightScene) nightScene.classList.remove("active");
+    if (bsodScene) bsodScene.classList.add("active", "panic");
+    dumpLines = [];
+    if (codeDump) codeDump.textContent = "";
+    var pct = 0;
+    if (bsodProgress) bsodProgress.textContent = "Собирается информация об ошибке: 0%";
+
+    playCrashSound();
+
+    progressInterval = setInterval(function () {
+      pct += Math.floor(Math.random() * 19) + 11;
+      if (pct >= 100) {
+        pct = 100;
+        clearInterval(progressInterval);
+        progressInterval = null;
+      }
+      if (bsodProgress) {
+        bsodProgress.textContent = "Собирается информация об ошибке: " + pct + "%";
+      }
+    }, 220);
+
+    var lines = 0;
+    codeInterval = setInterval(function () {
+      lines++;
+      dumpLines.push(randomHexLine());
+      if (dumpLines.length > 14) dumpLines.shift();
+      if (codeDump) codeDump.textContent = dumpLines.join("\n");
+
+      if (lines >= 12) {
+        clearInterval(codeInterval);
+        codeInterval = null;
+        if (progressInterval) {
+          clearInterval(progressInterval);
+          progressInterval = null;
+        }
+        if (bsodScene) bsodScene.classList.remove("panic");
+        if (iSeeYouBox) iSeeYouBox.classList.add("show");
+        playStareSound();
+
+        timers.push(setTimeout(function () {
+          playDoorKnock();
+        }, 950));
+
+        timers.push(setTimeout(function () {
+          if (omonBanner) omonBanner.classList.add("show");
+          playOmonPulse();
+          sirenInterval = setInterval(playOmonPulse, 700);
+        }, 1650));
+      }
+    }, 150);
+  }
+
+  function startSequence() {
+    clearAll();
+    startedBsod = false;
+    if (omonBanner) omonBanner.classList.remove("show");
+    if (iSeeYouBox) iSeeYouBox.classList.remove("show");
+    if (bsodScene) bsodScene.classList.remove("active", "panic");
+    if (nightScene) nightScene.classList.add("active");
+    if (nightHint) nightHint.textContent = "нажми для звука или подожди...";
+
+    timers.push(setTimeout(triggerBsod, 3600));
+  }
+
+  function handleSoundToggle(e) {
+    if (e) {
+      if (typeof e.stopPropagation === "function") e.stopPropagation();
+    }
+    var now = Date.now();
+    if (now - lastTapTime < 220) return;
+    lastTapTime = now;
+
+    soundEnabled = !soundEnabled;
+    if (soundToggle) {
+      if (soundEnabled) {
+        soundToggle.textContent = "🔊 ЗВУК: ВКЛ";
+        soundToggle.classList.remove("muted");
+        ensureAudio();
+        playNightTone();
+      } else {
+        soundToggle.textContent = "🔇 ЗВУК: ВЫКЛ";
+        soundToggle.classList.add("muted");
+      }
+    }
+  }
+
+  function handleNightTap(e) {
+    if (e && e.target && e.target.closest && e.target.closest("#soundToggle")) {
+      return;
+    }
+    if (startedBsod) return;
+    var now = Date.now();
+    if (now - lastTapTime < 180) return;
+    lastTapTime = now;
+
+    if (nightHint) nightHint.textContent = "звук активирован -> запуск сбоя...";
+    ensureAudio();
+    playNightTone();
+    timers.push(setTimeout(triggerBsod, 250));
+  }
+
+  function handleReplayTap(e) {
+    if (e && typeof e.stopPropagation === "function") e.stopPropagation();
+    var now = Date.now();
+    if (now - lastTapTime < 220) return;
+    lastTapTime = now;
+
+    ensureAudio();
+    playNightTone();
+    startSequence();
+  }
+
+  if (soundToggle) {
+    soundToggle.addEventListener("click", handleSoundToggle, false);
+    soundToggle.addEventListener("touchstart", handleSoundToggle, { passive: true });
+  }
+  if (nightScene) {
+    nightScene.addEventListener("click", handleNightTap, false);
+    nightScene.addEventListener("touchstart", handleNightTap, { passive: true });
+  }
+  if (replayBtn) {
+    replayBtn.addEventListener("click", handleReplayTap, false);
+    replayBtn.addEventListener("touchstart", handleReplayTap, { passive: true });
+  window.__toggleSound = handleSoundToggle;
+  }
+
+  // Живой хакерский дождь в реальном времени на весь фон сайта
+  var canvas = document.getElementById("matrixRain");
+  if (canvas && typeof canvas.getContext === "function") {
+    var ctx = canvas.getContext("2d");
+    if (ctx) {
+      var glyphs = "01アイウエオカキクケコサシスセソタチツテト<>/\*#?!$%&@NIGHTEYESEE0101";
+      var fontSize = 15;
+      var columns = 0;
+      var drops = [];
+      var speeds = [];
+
+      function resizeRain() {
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        var w = window.innerWidth || 360;
+        var h = window.innerHeight || 640;
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        columns = Math.max(1, Math.floor(w / fontSize));
+        drops = [];
+        speeds = [];
+        for (var i = 0; i < columns; i++) {
+          drops.push(Math.random() * (h / fontSize));
+          speeds.push(0.75 + Math.random() * 0.65);
+        }
+      }
+
+      window.addEventListener("resize", resizeRain);
+      resizeRain();
+
+      setInterval(function () {
+        var w = window.innerWidth || 360;
+        var h = window.innerHeight || 640;
+        ctx.fillStyle = "rgba(4, 6, 8, 0.14)";
+        ctx.fillRect(0, 0, w, h);
+        ctx.font = fontSize + 'px "Courier New", monospace';
+
+        for (var i = 0; i < drops.length; i++) {
+          var ch = glyphs.charAt(Math.floor(Math.random() * glyphs.length));
+          var x = i * fontSize;
+          var y = drops[i] * fontSize;
+
+          if (i % 10 === 0) {
+            ctx.fillStyle = "#ff5c7a";
+          } else if (Math.random() > 0.88) {
+            ctx.fillStyle = "#dcfce7";
+          } else {
+            ctx.fillStyle = "#22c55e";
+          }
+
+          ctx.fillText(ch, x, y);
+
+          if (y > h && Math.random() > 0.968) {
+            drops[i] = 0;
+            speeds[i] = 0.75 + Math.random() * 0.65;
+          }
+          drops[i] += speeds[i];
+        }
+      }, 45);
+    }
+  }
+
+  startSequence();
+})();
+</script>
+</body>
+</html>
